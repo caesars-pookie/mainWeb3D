@@ -1,10 +1,20 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
+import { bodyLimit } from 'hono/body-limit'
+import { secureHeaders } from 'hono/secure-headers'
 import { createClient } from '@supabase/supabase-js'
 import { GoogleGenerativeAI } from '@google/generative-ai'
-import { ANIMATION_NAMES } from '../src/three/animations.js'
+import { ANIMATION_NAMES } from '../src/three/animations.ts'
 
 const app = new Hono()
+
+// Basic hardening headers on every API reply (nosniff, frame, referrer, HSTS).
+// The cross-origin policies stay off: the browser reaches this API through CORS.
+app.use('/api/*', secureHeaders({
+  crossOriginResourcePolicy: false,
+  crossOriginOpenerPolicy: false,
+  originAgentCluster: false,
+}))
 
 // --- Fixed settings (same values your config.js used) ---------------------
 const MAX_HISTORY_MESSAGES = 7
@@ -106,9 +116,26 @@ function checkIpLimit(ip) {
   return entry.count <= limit
 }
 
+// The visitor's real IP. Behind the Vercel rewrite, CF-Connecting-IP is Vercel's server address (confirmed on 2026-12-17),
+// while Vercel puts the visitor's address first in X-Forwarded-For. Someone calling this Worker directly could fake that
+// header, which is why the per-user limits below do the real work and this guard only stops floods.
+function clientIp(c) {
+  const forwarded = (c.req.header('X-Forwarded-For') || '').split(',')[0].trim()
+  return forwarded || c.req.header('CF-Connecting-IP') || 'unknown'
+}
+
+// Runs BEFORE the login check, so a flood of fake tokens is stopped before it costs a Supabase call.
+async function ipGuard(c, next) {
+  if (!checkIpLimit(clientIp(c))) {
+    return c.json({ error: 'Too many chat messages from this network. Please wait 15 minutes before trying again.' }, 429)
+  }
+  await next()
+}
+
+// A command is a message that STARTS with /word (the browser, ChatWindow.jsx, uses the same rule).
 function extractSlashCommand(message) {
   if (typeof message !== 'string') return null
-  const match = message.trim().match(/(?:^|\s)(\/\w+)/i)
+  const match = message.trim().match(/^(\/\w+)/)
   return match ? match[1].toLowerCase() : null
 }
 
@@ -157,7 +184,15 @@ function prepareHistory(history) {
   while (trimmed.length > 0 && trimmed[0].role !== 'user') {
     trimmed = trimmed.slice(1)
   }
-  return trimmed
+  // Gemini refuses two turns in a row from the same role (a question whose answer failed leaves one behind):
+  // keep the latest of each run, and drop a final unanswered question (the new message follows it).
+  const alternating = []
+  for (const turn of trimmed) {
+    if (alternating.length > 0 && alternating[alternating.length - 1].role === turn.role) alternating.pop()
+    alternating.push(turn)
+  }
+  if (alternating.length > 0 && alternating[alternating.length - 1].role === 'user') alternating.pop()
+  return alternating
 }
 
 async function embedQuery(apiKey, text) {
@@ -249,7 +284,10 @@ async function logMessage(supabaseAdmin, userId, role, content) {
 
 app.get('/api/health', (c) => c.json({ ok: true }))
 
-app.post('/api/chat', requireUser, async (c) => {
+app.post('/api/chat', bodyLimit({
+  maxSize: 32 * 1024, // a normal chat request is a few KB; refuse huge bodies before reading them
+  onError: (c) => c.json({ error: 'Request is too large.' }, 413),
+}), ipGuard, requireUser, async (c) => {
   const supabaseAdmin = c.get('supabaseAdmin')
   const user = c.get('user')
   let requestBody
@@ -266,15 +304,14 @@ app.post('/api/chat', requireUser, async (c) => {
   if (typeof message !== 'string' || !message.trim()) return c.json({ error: 'message is required' }, 400)
   if (message.length > MAX_MESSAGE_CHARS) return c.json({ error: `Messages can be at most ${MAX_MESSAGE_CHARS} characters.` }, 400)
 
-  // Same exemption as your original server.js: a message containing a
-  // /command anywhere (not just at the start) skips the per-IP flood guard.
-  // The per-user/day limit below still applies to commands regardless.
-  const isExemptFromIpLimit = Boolean(extractSlashCommand(message))
-  if (!isExemptFromIpLimit) {
-    const ip = c.req.header('CF-Connecting-IP') || 'unknown'
-    if (!checkIpLimit(ip)) {
-      return c.json({ error: 'Too many chat messages from this network. Please wait 15 minutes before trying again.' }, 429)
-    }
+  // Nothing skips the guards: the per-IP guard (ipGuard, before login), the per-user burst limit and the per-user/day
+  // limit below all apply to commands too, so writing "/x" in front of a message is not a way around them.
+  const isCommand = Boolean(extractSlashCommand(message))
+
+  // Burst limit per signed-in user (binding CHAT_LIMITER in wrangler.toml). Skipped if the binding is missing.
+  if (c.env.CHAT_LIMITER) {
+    const { success } = await c.env.CHAT_LIMITER.limit({ key: user.id })
+    if (!success) return c.json({ error: 'Slow down a little. Please wait a minute before sending more messages.' }, 429)
   }
 
   const { data: limitRows, error: limitError } = await supabaseAdmin.rpc('consume_chat_message_limit', {
@@ -296,13 +333,12 @@ app.post('/api/chat', requireUser, async (c) => {
     return c.json({ error }, 429)
   }
 
-  const isCommand = message.trim().startsWith('/')
   const preparedHistory = prepareHistory(history)
   const startedAt = Date.now()
 
-  // Save the user's message (skip anything containing a /command).
+  // Save the user's message (skip commands).
   // Awaited so it is always stored before Ellen's reply.
-  const saveToHistory = !extractSlashCommand(message)
+  const saveToHistory = !isCommand
   if (saveToHistory) {
     await logMessage(supabaseAdmin, user.id, 'user', message)
   }

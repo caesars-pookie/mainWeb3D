@@ -1,22 +1,31 @@
 version: 2
 updates:
-  # npm packages: weekly, small updates grouped into one pull request
+  # npm packages: monthly, minor and patch grouped into one PR
   - package-ecosystem: npm
     directory: /
     target-branch: dev
     schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
+      interval: monthly
+    open-pull-requests-limit: 2
     groups:
       minor-and-patch:
         update-types:
           - minor
           - patch
+    # skip major jumps (like hono 4 to 5). Upgrade those by hand
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
 
-  # the versions used inside .github/workflows
+  # versions used inside .github/workflows
   - package-ecosystem: github-actions
     directory: /
     target-branch: dev
     schedule:
-      interval: weekly
-    open-pull-requests-limit: 3
+      interval: monthly
+    open-pull-requests-limit: 1
+    groups:
+      actions:
+        patterns:
+          - "*"

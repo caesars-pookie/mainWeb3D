@@ -24,12 +24,12 @@ export default defineConfig({
   ],
   envDir: 'secret',
   server: {
-    host: '0.0.0.0',
+    host: 'localhost', // only this PC. For phone/tunnel testing run: npm run dev:expose
     port: 5173,
     strictPort: true,
     allowedHosts: ['.devtunnels.ms'],
     proxy: {
-      '/api': 'http://localhost:3001',
+      '/api': 'http://127.0.0.1:3001',
     },
   },
 })

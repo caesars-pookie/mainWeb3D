@@ -83,7 +83,12 @@ export async function askGemini(
 
     const processLine = (line: string) => {
       if (!line) return
-      const event = JSON.parse(line) as ChatStreamEvent
+      let event: ChatStreamEvent
+      try {
+        event = JSON.parse(line) as ChatStreamEvent
+      } catch {
+        return // one broken line is skipped, the rest of the answer still shows
+      }
       if (event.type === 'token') {
         text += event.text
         onToken(event.text)

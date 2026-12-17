@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import * as THREE from 'three'
+import { useSceneStore } from '../../store/sceneStore'
 
 function ModelViewer({ model }) {
   const canvasRef = useRef(null)
@@ -41,6 +42,41 @@ function ModelViewer({ model }) {
     let intersectsViewport = true
     const lifecycle = { cancelled: false }
 
+    // Animation clips are matched by normalized name (for example "Silly Walk" -> "/sillywalk").
+    // A model without clips just ignores the chat animation commands.
+    const clock = new THREE.Clock()
+    const animation = { mixer: null, clips: [], current: null }
+    const LOOPING = new Set(['idle', 'dance', 'sillywalk'])
+
+    function normalizeClipName(name) {
+      return name.toLowerCase().replace(/[^a-z0-9]/g, '')
+    }
+
+    function playClip(name) {
+      if (!animation.mixer) return false
+      const normalizedName = normalizeClipName(name)
+      const clip = animation.clips.find((item) => normalizeClipName(item.name) === normalizedName)
+      if (!clip) return false
+      const normalizedClipName = normalizeClipName(clip.name)
+      const next = animation.mixer.clipAction(clip)
+      if (next === animation.current && next.isRunning()) return true
+      const loops = LOOPING.has(normalizedName) || LOOPING.has(normalizedClipName)
+        || normalizedClipName.includes('walk')
+      next.reset()
+      next.setLoop(loops ? THREE.LoopRepeat : THREE.LoopOnce, Infinity)
+      next.clampWhenFinished = !loops
+      if (animation.current && animation.current !== next) animation.current.fadeOut(0.2)
+      next.fadeIn(0.2).play()
+      animation.current = next
+      return true
+    }
+
+    useSceneStore.getState().clearAnimation() // forget a command typed before this page was open
+    const stopListening = useSceneStore.subscribe((state) => {
+      if (!state.pendingAnimation) return
+      if (playClip(state.pendingAnimation)) state.clearAnimation()
+    })
+
     loader.load(
       model.model,
       (gltf) => {
@@ -54,6 +90,19 @@ function ModelViewer({ model }) {
           }
         })
         scene.add(loadedObject)
+
+        if (gltf.animations.length > 0) {
+          animation.mixer = new THREE.AnimationMixer(loadedObject)
+          animation.clips = gltf.animations
+          // a one-time move (wave, jump, sit) is over: go back to idle if the model has one
+          animation.mixer.addEventListener('finished', () => playClip('idle'))
+          const pendingAnimation = useSceneStore.getState().pendingAnimation
+          if (pendingAnimation) {
+            if (playClip(pendingAnimation)) useSceneStore.getState().clearAnimation()
+          } else {
+            playClip('idle')
+          }
+        }
 
         const box = new THREE.Box3().setFromObject(loadedObject)
         const center = box.getCenter(new THREE.Vector3())
@@ -103,6 +152,7 @@ function ModelViewer({ model }) {
     function animate() {
       frame.id = null
       if (lifecycle.cancelled || !intersectsViewport || document.hidden) return
+      if (animation.mixer) animation.mixer.update(Math.min(clock.getDelta(), 0.1))
       if (loadedObject && autoRotateRef.current) loadedObject.rotation.y += 0.005
       controls.update()
       renderer.render(scene, camera)
@@ -127,6 +177,8 @@ function ModelViewer({ model }) {
 
     return () => {
       lifecycle.cancelled = true
+      stopListening()
+      animation.mixer?.stopAllAction()
       stopAnimation()
       document.removeEventListener('visibilitychange', syncAnimation)
       visibilityObserver.disconnect()
@@ -136,8 +188,11 @@ function ModelViewer({ model }) {
       scene.traverse((object) => {
         if (!object.isMesh) return
         object.geometry.dispose()
-        if (Array.isArray(object.material)) object.material.forEach((material) => material.dispose())
-        else object.material.dispose()
+        const materials = Array.isArray(object.material) ? object.material : [object.material]
+        materials.forEach((material) => {
+          Object.values(material).forEach((value) => { if (value?.isTexture) value.dispose() }) // the pictures on the model
+          material.dispose()
+        })
       })
     }
   }, [model.model])

@@ -26,7 +26,6 @@ dist-ssr
 # Serverless
 secret/
 .env
-.env.*
-!.env.example
+.env.docker
 .wrangler/
-.dev.vars*
+.dev.vars

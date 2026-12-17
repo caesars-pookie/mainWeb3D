@@ -5,6 +5,16 @@ compatibility_date = "2026-11-01"
 [observability]
 enabled = true
 
+# Burst limit per signed-in user: 8 chat messages per minute (counted per Cloudflare location).
+# namespace_id is just a number that must be unique in your Cloudflare account.
+[[ratelimits]]
+name = "CHAT_LIMITER"
+namespace_id = "4821"
+
+  [ratelimits.simple]
+  limit = 8
+  period = 60
+
 # Secrets (GEMINI_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY,
 # GEMINI_MODEL, ALLOWED_ORIGIN) are NOT set here. Set them with:
 #   wrangler secret put GEMINI_API_KEY

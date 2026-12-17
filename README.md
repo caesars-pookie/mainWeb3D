@@ -76,12 +76,13 @@ comment, and let database-verified admins delete any comment.
 - FAQ chat can retrieve up to four relevant FAQ chunks using Gemini embeddings
   and the `match_kb_chunks` RPC. `kb_chunks.embedding` is a 768-dimensional
   vector.
-- Commands are recognized when a `/word` appears at the start or in the text:
+- Commands are recognized only when the message STARTS with `/word` (the browser and the Worker use the same rule):
   - `/unlock3d` unlocks the 3D route for the current session.
   - `/theme` unlocks the secret theme.
   - `/0` through `/95` dispatches a dice gamble result.
-  - `/idle`, `/dance`, `/wave`, `/jump`, `/sit` trigger 3D animations after 3D
-    access is unlocked.
+  - `/sillywalk` plays the model's `Silly Walk` clip. It needs 3D access unlocked and a
+    `/3d/<model>` page open. The model has this one clip for now; add a name to
+    `ANIMATION_NAMES` only when its clip really exists in the GLB.
 
 Gemini tool calls for `playAnimation` are also supported. The frontend and
 Worker share `src/three/animations.ts` and `ANIMATION_NAMES`.
@@ -134,10 +135,15 @@ to `public.security_log`.
   model, supports orbit controls and auto-rotation, and pauses rendering when
   the canvas is not visible or the tab is hidden.
 - `ModelPreview.jsx` provides catalog previews.
-- `useSceneStore` carries a pending chat-triggered animation to the 3D page.
+- `useSceneStore` carries a pending chat-triggered animation to the 3D page. `ModelViewer.jsx` plays the
+  matching clip from the GLB (names are compared lowercase without spaces or symbols). `idle` plays on load and loops,
+  as do `dance` and walk-like clips; the rest play once and return to `idle`. Typing a command while no model page is
+  open does nothing.
 
-The site currently includes `smoll_ellen.glb`; all 3D clip names must match
-`idle`, `dance`, `wave`, `jump`, and `sit`.
+The site currently includes `smoll_ellen.glb` with its animation clips stored inside the file. Animations are NOT
+separate files: export one GLB (model + clips) and replace the file in `public/models/`. Clip names must match a name in
+`src/three/animations.ts` (currently only `sillywalk`). Details for Claude Code:
+`.claude/rules/3d-animation.md`.
 
 ### Anime catalog
 
@@ -214,40 +220,22 @@ scripts/
 docker/
   Dockerfile               Frontend/API container targets
   docker-compose.yml       Local/VPS compose setup
-  .env.docker.example
+  .env.docker.example      Template for .env.docker (no real values)
+  VPS_SELF_HOSTING.txt     Notes for leaving Vercel/Cloudflare
+
+docs/
+  security-checklist.md    Manual tests to run before every deploy
+  superpowers/specs|plans  Dated design specs and plans
+
+.github/
+  workflows/               ci, codeql, security, deploy-worker, anime-update
+  dependabot.yml           Monthly grouped updates into dev
+
+.claude/                   Claude Code rules, agents, commands, settings
+CLAUDE.md                  How Claude should work in this repo
 ```
 
-## Environment variables
 
-Create `secret/.env` for Vite and local Wrangler:
-
-```env
-# Browser-safe Supabase public configuration
-VITE_SUPABASE_URL=
-VITE_SUPABASE_PUBLISHABLE_KEY=
-
-# Worker/Supabase server secrets
-SUPABASE_URL=
-SUPABASE_SERVICE_ROLE_KEY=
-GEMINI_API_KEY=
-GEMINI_MODEL=
-
-# Optional Worker CORS origins, comma separated
-ALLOWED_ORIGIN=http://localhost:5173
-
-# Optional separately hosted Worker URL, no trailing slash
-# VITE_API_BASE_URL=
-```
-
-Rules:
-
-- Never put `SUPABASE_SERVICE_ROLE_KEY` or `GEMINI_API_KEY` in a `VITE_*` variable.
-- `ALLOWED_ORIGIN` is read by `worker/index.js` and not exposed to the browser.
-- Without `VITE_API_BASE_URL`, chat requests use `/api` and rely on Vite proxy,
-  Vercel rewrites, or another reverse proxy.
-- `GEMINI_MODEL` must be a model available to the configured API key.
-
-`secret/` is intentionally gitignored.
 
 ## Local development
 
@@ -285,6 +273,7 @@ Tables:
 - `admins`
 - `kb_documents`
 - `kb_chunks`
+- `security_log`
 
 RPC functions:
 
@@ -293,6 +282,7 @@ RPC functions:
 - `dice_rolls_left`
 - `consume_dice_roll`
 - `grant_gamble_admin`
+- `delete_my_account`
 - `match_kb_chunks`
 
 Storage:
@@ -330,14 +320,16 @@ Response: streamed NDJSON.
 
 ```text
 {"type":"token","text":"..."}
-{"type":"done","functionCall":{"name":"playAnimation","args":{"animation":"dance"}}}
+{"type":"done","functionCall":{"name":"playAnimation","args":{"animation":"sillywalk"}}}
 ```
 
 Limits:
 
-- 30 normal requests per IP per 15 minutes in the Worker isolate
+- 30 normal requests per IP per 15 minutes in the Worker isolate (checked before login, using the visitor's
+  `X-Forwarded-For` address because behind Vercel `CF-Connecting-IP` is Vercel's own)
+- 8 messages per minute per signed-in user (Cloudflare rate-limit binding `CHAT_LIMITER`)
 - 20 user messages per day through `consume_chat_message_limit`
-- commands are exempt from the IP flood guard but still consume the
+- nothing is exempt from the IP flood guard, and commands also consume the
   Postgres-backed per-user limit
 - the IP map resets when an isolate is recycled
 
@@ -353,12 +345,12 @@ an admin in one atomic step. See the gamble section above.
 
 ```powershell
 node scripts/update-anime-data.mjs
-node scripts/update-anime-data.mjs --count 500
+node scripts/update-anime-data.mjs --count 2000
 node scripts/update-anime-data.mjs --episodes-only
 node scripts/update-anime-data.mjs "C:\full\path\to\anime.json"
 ```
 
-The full refresh loads the top 500 popular AniList anime by default, follows
+The full refresh loads the top 2000 popular AniList anime by default, follows
 season relations, and refreshes episode fields. Use `--count 500` to choose a
 different catalog size. `--episodes-only` is cheaper and intended for frequent
 runs. Failures leave the existing JSON untouched.
@@ -389,6 +381,18 @@ Open `http://localhost:8080`.
 The compose file builds a static frontend on port `3000` and a Wrangler API
 container on port `3001`. Add `ALLOWED_ORIGIN` and configure `VITE_API_BASE_URL`
 when the browser-facing frontend cannot reach `/api` through the same origin.
+This setup is not production-tested: the static frontend does not proxy `/api`, and
+the API container runs `wrangler dev`.
+
+## Automation
+
+- `ci.yml`: lint, typecheck and build on push and pull requests.
+- `codeql.yml`, `security.yml`: code scanning, `npm audit` and gitleaks (also weekly).
+- `deploy-worker.yml`: deploys the Worker on push to `main` when `worker/**`,
+  `wrangler.toml` or `src/three/animations.ts` change.
+- `anime-update.yml`: scheduled refresh of `public/data/anime.json`.
+- Dependabot: monthly, minor and patch updates grouped into one PR against `dev`;
+  major versions are upgraded by hand.
 
 ## Deployment
 
@@ -444,8 +448,8 @@ auth state, mobile behavior, and local/production API path.
   match its `id`.
 - Add a model to `src/pages/3d envir/modelData.js`; add the GLB to
   `public/models/`.
-- Keep animation names synchronized in `src/three/animations.ts`, the Worker,
-  and any actual GLTF clip names.
+- A chat animation command needs its name in `src/three/animations.ts` (the Worker
+  reads the same list) and a clip with that name inside the model's GLB.
 - Add/modify page comments by passing the exact database `sectionId` convention.
 - Treat `localStorage` progression and favorite stores as browser-only data.
 - Keep all private credentials in `secret/.env`, Worker secrets, or server

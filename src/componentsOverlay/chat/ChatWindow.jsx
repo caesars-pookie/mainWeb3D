@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { askGemini } from '../../lib/gemini'
 import { supabase } from '../../lib/supabaseClient'
 import { selectThreeDUnlocked, useProgression } from '../../store/progressionStore'
@@ -12,6 +13,9 @@ const ellenPortrait = '/assets/hey ellen nom nom.webp'
 const userPortrait = '/assets/user.webp'
 
 const GREETING = { message: 'Hey! I am Ellen. What do you need?', sender: 'ellenBot', id: '000000000000' }
+
+// A line the page makes up by itself (command answers, errors). It is never sent back to Gemini as history.
+const localReply = (message, suffix) => ({ message, sender: 'ellenBot', id: `${crypto.randomUUID()}-${suffix}`, local: true })
 
 // How many past turns to pull back from Supabase when the chat is reopened.
 const HISTORY_LIMIT = 50
@@ -29,6 +33,7 @@ function ChatWindow({ onClose, onUnlockTheme, userId, onRequireSignIn }) {
   const threeDUnlocked = useProgression(selectThreeDUnlocked)
   const unlockForSession = useProgression((state) => state.unlockForSession)
   const triggerAnimation = useSceneStore((state) => state.triggerAnimation)
+  const onModelPage = /^\/3d\/[^/]+/.test(useLocation().pathname) // only this page can play a clip
 
   useEffect(() => {
     const container = messagesContainerRef.current
@@ -50,7 +55,7 @@ function ChatWindow({ onClose, onUnlockTheme, userId, onRequireSignIn }) {
       .from('chat_messages')
       .select('id, role, content, created_at')
       .eq('user_id', userId)
-      .order('created_at', { ascending: true })
+      .order('created_at', { ascending: false }) // newest first, so the LATEST messages are the ones we keep
       .limit(HISTORY_LIMIT)
       .then(({ data, error }) => {
         if (cancelled) return
@@ -61,7 +66,7 @@ function ChatWindow({ onClose, onUnlockTheme, userId, onRequireSignIn }) {
         }
         setMessages(
           data && data.length > 0
-            ? data.map((row) => ({
+            ? [...data].reverse().map((row) => ({
                 message: row.content,
                 sender: row.role === 'user' ? 'user' : 'ellenBot',
                 id: String(row.id),
@@ -91,7 +96,7 @@ function ChatWindow({ onClose, onUnlockTheme, userId, onRequireSignIn }) {
       const { error } = await supabase.from('chat_messages').delete().eq('user_id', userId)
       if (error) {
         console.error('Failed to clear chat history:', error)
-        setMessages((current) => [...current, { message: "Couldn't clear the chat. Try again.", sender: 'ellenBot', id: `${crypto.randomUUID()}-clear-error` }])
+        setMessages((current) => [...current, localReply("Couldn't clear the chat. Try again.", 'clear-error')])
         return
       }
       setMessages([GREETING])
@@ -101,7 +106,8 @@ function ChatWindow({ onClose, onUnlockTheme, userId, onRequireSignIn }) {
   }
 
   const extractCommand = (messageText) => {
-    const match = messageText.match(/(?:^|\s)(\/\w+)/i)
+    // Only a message that STARTS with /word is a command (the Worker uses the same rule).
+    const match = messageText.trim().match(/^(\/\w+)/)
     return match ? match[1].toLowerCase() : null
   }
 
@@ -117,20 +123,22 @@ function ChatWindow({ onClose, onUnlockTheme, userId, onRequireSignIn }) {
     const command = extractCommand(messageText)
     const isCommand = Boolean(command)
     const animationName = command ? command.slice(1).toLowerCase() : null
-    setMessages((current) => [...current, { message: messageText, sender: 'user', id: crypto.randomUUID() }])
+    const userMessageId = crypto.randomUUID()
+    // commands are not saved by the Worker, so they are not sent back to Gemini as history either
+    setMessages((current) => [...current, { message: messageText, sender: 'user', id: userMessageId, local: isCommand }])
     setText('')
 
     if (command === '/theme') {
       onUnlockTheme()
       commandFx({ title: 'ACCESS GRANTED', subtitle: 'SECRET THEME UNLOCKED', command })
-      setMessages((current) => [...current, { message: 'Secret theme unlocked. Select it from the theme bar.', sender: 'ellenBot', id: `${crypto.randomUUID()}-theme` }])
+      setMessages((current) => [...current, localReply('Secret theme unlocked. Select it from the theme bar.', 'theme')])
       return
     }
 
     if (command === '/unlock3d') {
       unlockForSession()
       if (threeDUnlocked) commandFx({ title: 'ACCESS GRANTED', subtitle: '3D ALREADY UNLOCKED' }) // first unlock plays by itself
-      setMessages((current) => [...current, { message: '3D gallery unlocked for this session.', sender: 'ellenBot', id: `${crypto.randomUUID()}-unlock` }])
+      setMessages((current) => [...current, localReply('3D gallery unlocked for this session.', 'unlock')])
       return
     }
 
@@ -140,38 +148,35 @@ function ChatWindow({ onClose, onUnlockTheme, userId, onRequireSignIn }) {
       if (score >= 0 && score <= 95) {
         window.dispatchEvent(new CustomEvent('gamble-score', { detail: { score } }))
         commandFx({ title: 'GAMBLE SET', subtitle: `RESULT ${score}`, command: '/gamble' })
-        setMessages((current) => [...current, {
-          message: `Gamble result set to ${score}.`,
-          sender: 'ellenBot',
-          id: `${crypto.randomUUID()}-gamble`,
-        }])
+        setMessages((current) => [...current, localReply(`Gamble result set to ${score}.`, 'gamble')])
       } else {
         commandFx({ title: 'ACCESS DENIED', subtitle: 'GAMBLE 0 TO 95 ONLY', hue: 0 })
-        setMessages((current) => [...current, {
-          message: 'That gamble result is unavailable. Use a number from 0 to 95.',
-          sender: 'ellenBot',
-          id: `${crypto.randomUUID()}-gamble-invalid`,
-        }])
+        setMessages((current) => [...current, localReply('That gamble result is unavailable. Use a number from 0 to 95.', 'gamble-invalid')])
       }
       return
     }
 
     if (isCommand && ANIMATION_NAMES.includes(animationName) && threeDUnlocked) {
+      if (!onModelPage) {
+        commandFx({ title: 'ACCESS DENIED', subtitle: 'OPEN A 3D MODEL FIRST', hue: 0 })
+        setMessages((current) => [...current, localReply('Open a 3D model page first, then try that again.', 'no-model')])
+        return
+      }
       triggerAnimation(animationName)
       commandFx({ title: 'COMMAND EXECUTED', subtitle: `PLAYING ${animationName.toUpperCase()}`, command })
-      setMessages((current) => [...current, { message: `Playing ${animationName} animation.`, sender: 'ellenBot', id: `${crypto.randomUUID()}-action` }])
+      setMessages((current) => [...current, localReply(`Playing ${animationName} animation.`, 'action')])
       return
     }
 
     if (isCommand && !threeDUnlocked) {
       commandFx({ title: 'ACCESS DENIED', subtitle: '3D LOCKED', hue: 0 })
-      setMessages((current) => [...current, { message: 'Complete any game first, or type /unlock3D.', sender: 'ellenBot', id: `${crypto.randomUUID()}-locked` }])
+      setMessages((current) => [...current, localReply('Complete any game first, or type /unlock3D.', 'locked')])
       return
     }
 
     const replyId = crypto.randomUUID()
     const history = messages
-      .filter((message) => message.id !== GREETING.id)
+      .filter((message) => message.id !== GREETING.id && !message.local)
       .map((message) => ({
         role: message.sender === 'user' ? 'user' : 'model',
         parts: [{ text: message.message }],
@@ -180,6 +185,7 @@ function ChatWindow({ onClose, onUnlockTheme, userId, onRequireSignIn }) {
       message: '',
       sender: 'ellenBot',
       id: replyId,
+      local: isCommand,
     }])
     setIsSending(true)
     if (isCommand) commandFx({ title: 'COMMAND SENT', subtitle: command.toUpperCase(), command })
@@ -197,7 +203,7 @@ function ChatWindow({ onClose, onUnlockTheme, userId, onRequireSignIn }) {
       if (!response.text && isCommand && functionCall) {
         setMessages((current) => current.map((message) => (
           message.id === replyId
-            ? { ...message, message: 'I triggered that action for you.' }
+            ? { ...message, message: 'I triggered that action for you.', local: true }
             : message
         )))
       }
@@ -207,11 +213,12 @@ function ChatWindow({ onClose, onUnlockTheme, userId, onRequireSignIn }) {
         : error.status === 429
           ? error.data?.error || 'The chat limit has been reached. Please try again later.'
             : 'The chat service is unavailable right now.'
-      setMessages((current) => current.map((message) => (
-        message.id === replyId
-          ? { ...message, message: errorMessage }
-          : message
-      )))
+      setMessages((current) => current.map((message) => {
+        if (message.id === replyId) return { ...message, message: errorMessage, local: true }
+        // a question that got no answer is not sent back as history (Gemini wants user / model turns in turn)
+        if (message.id === userMessageId) return { ...message, local: true }
+        return message
+      }))
       if (error.message === 'AUTH_REQUIRED' || error.status === 401) onRequireSignIn()
     } finally {
       setIsSending(false)

@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "server": "wrangler dev --env-file secret/.env --ip 0.0.0.0 --port 3001",
+    "dev:expose": "vite --host 0.0.0.0",
+    "server": "wrangler dev --env-file secret/.env --ip 127.0.0.1 --port 3001",
     "build": "vite build",
     "lint": "oxlint",
     "typecheck": "tsc --noEmit",
