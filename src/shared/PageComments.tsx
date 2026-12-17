@@ -31,6 +31,19 @@ interface ReplyTarget {
 
 type LoadStatus = 'loading' | 'ready' | 'error'
 
+interface CommentLimits {
+  adds: number // comments I can still post today (-1 = unlimited, for admins)
+  deletes: number // comments I can still delete today (-1 = unlimited)
+}
+
+// Asks the database how many comments the signed-in person can still add / delete today.
+async function readLimits(): Promise<CommentLimits | null> {
+  const { data, error } = await supabase.rpc('comment_limits_left')
+  const row = Array.isArray(data) ? data[0] : data
+  if (error || !row) return null
+  return { adds: row.adds_left, deletes: row.deletes_left }
+}
+
 function formatDate(value: string): string {
   return new Date(value).toLocaleDateString(undefined, {
     year: 'numeric',
@@ -44,6 +57,8 @@ function formatDate(value: string): string {
 // "anime-<id>", the main page "main-page".
 function PageComments({ sectionId }: { sectionId: string }) {
   const { session, isAdmin } = useAuth()
+  const userId = session?.user?.id ?? null
+  const [limits, setLimits] = useState<CommentLimits | null>(null)
   const [comments, setComments] = useState<CommentRow[]>([])
   const [status, setStatus] = useState<LoadStatus>('loading')
   const [draft, setDraft] = useState('')
@@ -78,6 +93,18 @@ function PageComments({ sectionId }: { sectionId: string }) {
     void loadComments()
   }, [loadComments])
 
+  // How many comments I can still add / delete today. The database does the counting, this only shows it.
+  useEffect(() => {
+    if (!userId) return undefined
+    let cancelled = false
+    void readLimits().then((value) => {
+      if (!cancelled) setLimits(value)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [userId, isAdmin])
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const body = draft.trim()
@@ -89,8 +116,14 @@ function PageComments({ sectionId }: { sectionId: string }) {
     const { error } = await supabase.from('comments').insert({ section_id: sectionId, body })
     setPosting(false)
 
+    void readLimits().then(setLimits)
+
     if (error) {
-      setFormError('Could not post your comment. Please try again in a moment.')
+      setFormError(
+        error.message?.includes('DAILY_COMMENT_LIMIT')
+          ? 'You can post only 3 comments per day. Come back tomorrow.'
+          : 'Could not post your comment. Please try again in a moment.'
+      )
       return
     }
     setDraft('')
@@ -117,14 +150,27 @@ function PageComments({ sectionId }: { sectionId: string }) {
 
   async function handleDelete(id: CommentRow['id']) {
     setFormError('')
-    const { error } = await supabase.from('comments').delete().eq('id', id)
-    if (error) {
+    // The database function checks who you are: the writer (3 deletes per day) or an admin (no limit).
+    const { data, error } = await supabase.rpc('delete_comment', { p_comment_id: String(id) })
+    const row = Array.isArray(data) ? data[0] : data
+    void readLimits().then(setLimits)
+    if (error || !row) {
       setFormError('Could not delete that comment.')
+      return
+    }
+    if (!row.was_deleted) {
+      setFormError(
+        row.deletes_left === 0
+          ? 'You can delete only 3 comments per day. Come back tomorrow.'
+          : 'Could not delete that comment.'
+      )
       return
     }
     setComments((previous) => previous.filter((comment) => comment.id !== id))
     window.dispatchEvent(new Event('comment-posted'))
   }
+
+  const shownLimits = session ? limits : null
 
   return (
     <section className="comments" aria-label="Comments">
@@ -154,10 +200,20 @@ function PageComments({ sectionId }: { sectionId: string }) {
             <span className="comment-count">
               {draft.length}/{MAX_LENGTH}
             </span>
-            <button type="submit" className="comment-submit" disabled={posting || !draft.trim()}>
+            <button
+              type="submit"
+              className="comment-submit"
+              disabled={posting || !draft.trim() || shownLimits?.adds === 0}
+            >
               {posting ? 'Posting...' : 'Post'}
             </button>
           </div>
+          {shownLimits && shownLimits.adds !== -1 && (
+            <p className="comments-note">
+              Left today: {shownLimits.adds} {shownLimits.adds === 1 ? 'comment' : 'comments'} to post,{' '}
+              {shownLimits.deletes} {shownLimits.deletes === 1 ? 'delete' : 'deletes'}.
+            </p>
+          )}
         </form>
       ) : (
         <p className="comments-note">Sign in (top right) to leave a comment.</p>

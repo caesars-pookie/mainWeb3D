@@ -2,8 +2,12 @@
   "permissions": {
     "deny": [
       "Read(./secret/**)",
+      "Edit(./secret/**)",
       "Read(./.env*)",
       "Read(./docker/.env.docker)",
+      "Bash(cat *secret*)",
+      "Bash(type *secret*)",
+      "Bash(Get-Content *secret*)",
       "Bash(git push origin main:*)",
       "Bash(git push * main:*)"
     ]

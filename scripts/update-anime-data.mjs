@@ -7,9 +7,9 @@
 //     node scripts/update-anime-data.mjs --episodes-only  → fast refresh: only latest/next episode info
 //
 // - It needs no API key and no extra packages (Node 18 or newer).
-// - Full refresh: asks AniList for the top 500 most popular non-adult anime by default, then
+// - Full refresh: asks AniList for the top 2000 most popular non-adult anime by default, then
 //   follows prequel/sequel relations to pull in any season that's part of the same
-//   show but wasn't popular enough to be in that top 500 on its own (a new Season 3/4,
+//   show but wasn't popular enough to be in that top 2000 on its own (a new Season 3/4,
 //   say), then refreshes episode info for whatever is currently RELEASING.
 // - --episodes-only: skips all of that and only updates latestEpisode / lastAiredAt /
 //   nextEpisode / nextAiringAt for anime already marked RELEASING in the existing file.
@@ -39,7 +39,7 @@ const countValue = countFlagIndex >= 0
   ? args[countFlagIndex + 1]
   : inlineCountArg?.slice('--count='.length)
 const parsedCount = Number.parseInt(countValue ?? '', 10)
-const HOW_MANY = Number.isInteger(parsedCount) && parsedCount > 0 ? parsedCount : 500
+const HOW_MANY = Number.isInteger(parsedCount) && parsedCount > 0 ? parsedCount : 2000
 
 const outPathArg = args.find((arg, index) =>
   !arg.startsWith('--') &&
@@ -90,7 +90,7 @@ query ($ids: [Int], $perPage: Int) {
   }
 }`
 
-// For each requested id: the last aired episode and the next one still to come.
+// For each requested id: its status and the next episode still to come.
 const EPISODE_QUERY = `
 query ($ids: [Int], $perPage: Int) {
   Page(page: 1, perPage: $perPage) {
@@ -98,9 +98,19 @@ query ($ids: [Int], $perPage: Int) {
       id
       status
       nextAiringEpisode { episode airingAt }
-      airingSchedule(notYetAired: false, perPage: 1, sort: EPISODE_DESC) {
-        nodes { episode airingAt }
-      }
+    }
+  }
+}`
+
+// Last aired episodes, newest first. (Media.airingSchedule has no sort argument,
+// so we ask the top-level list instead and keep the first hit per anime.)
+const LAST_AIRED_QUERY = `
+query ($ids: [Int], $perPage: Int) {
+  Page(page: 1, perPage: $perPage) {
+    airingSchedules(mediaId_in: $ids, notYetAired: false, sort: TIME_DESC) {
+      mediaId
+      episode
+      airingAt
     }
   }
 }`
@@ -117,7 +127,11 @@ async function graphqlRequest(query, variables) {
     try {
       response = await fetch(API_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          'User-Agent': 'mainWeb3D-anime-updater (github.com/hafidgros123/mainWeb3D)',
+        },
         body: JSON.stringify({ query, variables }),
       })
     } catch (error) {
@@ -132,6 +146,20 @@ async function graphqlRequest(query, variables) {
       console.log(`  AniList says slow down, waiting ${seconds}s...`)
       await sleep((seconds + 1) * 1000)
       continue
+    }
+
+    if (response.status === 403) {
+      // AniList turns its API off during outages (403 on every query). Retrying only wastes time.
+      const body = (await response.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 200)
+      const down = new Error(`AniList is refusing requests (403): ${body}`)
+      down.name = 'AniListDown'
+      throw down
+    }
+
+    if (response.status >= 400 && response.status < 500 && response.status !== 429) {
+      // Our question is wrong (or blocked). Retrying will not change the answer, so show why and stop.
+      const body = (await response.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 400)
+      throw new Error(`AniList rejected the request (${response.status}): ${body}`)
     }
 
     if (!response.ok) {
@@ -306,15 +334,28 @@ async function refreshEpisodeInfo(byId) {
   for (let i = 0; i < releasing.length; i += PER_PAGE) {
     const chunk = releasing.slice(i, i + PER_PAGE)
     const result = await graphqlRequest(EPISODE_QUERY, { ids: chunk.map((anime) => anime.id), perPage: chunk.length })
+    await sleep(PAUSE_MS)
+    const aired = await graphqlRequest(LAST_AIRED_QUERY, { ids: chunk.map((anime) => anime.id), perPage: PER_PAGE })
+
+    const lastAiredById = new Map()
+    for (const item of aired.airingSchedules ?? []) {
+      if (!lastAiredById.has(item.mediaId)) lastAiredById.set(item.mediaId, item) // newest first, keep the first
+    }
 
     for (const media of result.media ?? []) {
       const entry = byId.get(media.id)
       if (!entry) continue
 
-      const lastAired = media.airingSchedule?.nodes?.[0] ?? null
+      const lastAired = lastAiredById.get(media.id) ?? null
       const next = media.nextAiringEpisode ?? null
 
-      entry.latestEpisode = Number.isInteger(lastAired?.episode) ? lastAired.episode : entry.latestEpisode
+      entry.status = media.status ?? entry.status // so a finished show stops being treated as RELEASING
+      // If the list had no entry for this show, the episode before the next one is the latest that aired.
+      entry.latestEpisode = Number.isInteger(lastAired?.episode)
+        ? lastAired.episode
+        : Number.isInteger(next?.episode) && next.episode > 1
+          ? next.episode - 1
+          : entry.latestEpisode
       entry.lastAiredAt = lastAired ? toIso(lastAired.airingAt) : entry.lastAiredAt
       entry.nextEpisode = Number.isInteger(next?.episode) ? next.episode : null
       entry.nextAiringAt = next ? toIso(next.airingAt) : null
@@ -342,6 +383,18 @@ function writeOut(byId) {
   const text = `{"updatedAt":${JSON.stringify(new Date().toISOString())},"anime":[\n${all
     .map((anime) => JSON.stringify(anime))
     .join(',\n')}\n]}\n`
+
+  // Skip the write when only updatedAt would change, so git sees no diff and nothing redeploys.
+  try {
+    const before = fs.readFileSync(OUT_FILE, 'utf8')
+    const bodyOf = (value) => value.slice(value.indexOf('"anime":['))
+    if (bodyOf(before) === bodyOf(text)) {
+      console.log('No data changed, file left as it was.')
+      return all.length
+    }
+  } catch {
+    // no file yet: write it below
+  }
 
   fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true })
   const temporary = `${OUT_FILE}.tmp`
@@ -416,6 +469,11 @@ async function main() {
 }
 
 main().catch((error) => {
+  if (error.name === 'AniListDown') {
+    console.log(`\n${error.message}`)
+    console.log('AniList is down or blocking us. Kept the old anime.json, try again later.')
+    process.exit(0)
+  }
   console.error(`\nFailed: ${error.message}`)
   console.error('Your existing anime.json was not changed.')
   process.exit(1)

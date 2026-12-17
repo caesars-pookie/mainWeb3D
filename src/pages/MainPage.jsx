@@ -186,17 +186,17 @@ function MenuScreen() {
             <h3>- what count as a chat and what count as a command ??</h3>
             <p>basically anything that starts with "/" is a command</p>
             <h3>- how does the 3d page work ?</h3>
-            <p>its a top viewed page where you walk arround with your character and select objects to close view them and interact with them</p>
+            <p>its a model gallery : pick a model, rotate it with your mouse and make it move with the animation commands in the chat</p>
             <h3>- does commands count as messages to the bot ?</h3>
             <p>straigh up no</p>
             <h3>- if i put a command inside my own chat message exemple "hi could you execute /rem " does it count as a command or a message ?</h3>
             <p>it will count as a message and the bot will just ignore the command</p>
             <h3>- what are the commands available ?</h3>
-            <p>currently only /unlock3d and /playanimation (or any variant of it) are available</p>
+            <p>/unlock3d, /theme, and the animation commands below</p>
             <h3>- what are the animations available ?</h3>
-            <p>idle , dance , wave , jump , sit</p>
+            <p>sillywalk (its the only one for now)</p>
             <h3>- how can i trigger an animation ?</h3>
-            <p>by typing /playanimation animationName or any variant of it (like /playAnimation or /play-animation)</p>
+            <p>by typing /sillywalk in the chat. you also need a 3d model page open, so pick a model in the 3d page first</p>
             <h3>- can i trigger an animation without unlocking the 3d page ?</h3>
             <p>no you need to unlock the 3d page first to be able to trigger animations</p>
             <h3>- can i trigger an animation without finishing a game ?</h3>  
@@ -263,7 +263,7 @@ function MenuScreen() {
             <li><strong>Frontend:</strong> React 19 + Vite 8 power the UI, with lazy-loaded route-based screens under <code>src/pages</code>, reusable overlays in <code>src/componentsOverlay</code>, and shared pieces in <code>src/shared</code>.</li>
             <li><strong>State:</strong> Zustand keeps the game progression, dice gamble, and 3D scene state in sync across screens. Progress is persisted to <code>localStorage</code>, while session unlocks live only for the current tab session.</li>
             <li><strong>Routing:</strong> React Router 7 controls navigation between the main menu, game pages, the anime section, the 3D catalog and model viewer, profiles, mods, and the full-screen <code>/watch</code> media route.</li>
-            <li><strong>3D layer:</strong> Three.js loads GLB models via <code>GLTFLoader</code> and <code>OrbitControls</code> in <code>src/pages/3d envir</code>, with shared animation names in <code>src/three</code> driving the character clips (<code>idle</code>, <code>dance</code>, <code>wave</code>, <code>jump</code>, <code>sit</code>).</li>
+            <li><strong>3D layer:</strong> Three.js loads GLB models via <code>GLTFLoader</code> and <code>OrbitControls</code> in <code>src/pages/3d envir</code>, with shared animation names in <code>src/three</code> driving the character clips (currently <code>sillywalk</code>).</li>
             <li><strong>Accounts &amp; data:</strong> Supabase provides Auth (email/password, magic links, OAuth), Postgres tables for profiles, comments and chat history, RPC functions for limits and vector search, and a public storage bucket for avatars.</li>
             <li><strong>Backend:</strong> The Hono Worker validates the Supabase access token, applies an isolate-level IP flood guard plus a Postgres-backed daily message limit, and streams Gemini responses back as NDJSON (<code>token</code>/<code>done</code>/<code>error</code>).</li>
             <li><strong>AI chat:</strong> The chat flow uses the Google Generative AI SDK and is configured in <code>src/lib/gemini.ts</code>. The app calls <code>/api/chat</code> instead of exposing the key in the client, and FAQ retrieval uses 768-dimensional Gemini embeddings matched through the <code>match_kb_chunks</code> RPC.</li>
@@ -271,7 +271,7 @@ function MenuScreen() {
             <li><strong>Tooling &amp; deployment:</strong> Oxlint plus TypeScript type checking guard the code, with Docker Compose for self-hosting and Vercel for the frontend.</li>
           </ul>
           <p>Game completion is tracked in the progression store, and unlocking the 3D route is tied to both progression and chat commands. The command <code>/unlock3D</code> grants a temporary session unlock, while finishing a game permanently enables access to the 3D page.</p>
-          <p>Once unlocked, the app can request animation actions such as <code>idle</code>, <code>dance</code>, <code>wave</code>, <code>jump</code>, and <code>sit</code>. These actions are used to drive the character state in the 3D scene and are coordinated between the frontend state, the chat tool layer, and the animation helpers.</p>
+          <p>Once unlocked, the app can request animation actions such as <code>sillywalk</code>. These actions are used to drive the character state in the 3D scene and are coordinated between the frontend state, the chat tool layer, and the animation helpers.</p>
         </details>
 
         {/* the main page's comment section is named "main-page" in the database */}

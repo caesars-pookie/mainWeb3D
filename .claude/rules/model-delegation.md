@@ -21,7 +21,8 @@ client-side Supabase queries, UI touching several files.
 
 ## Opus - subagent `opus-reviewer`
 Hard, risky or design-heavy:
-- security/permissions: RLS, admin grants, `delete-account`, auth/session, CORS, rate limits
+- security/permissions: RLS, admin grants, `delete_my_account`, auth/session, CORS, rate limits
+- CI/deploy/infra: `.github/workflows`, `vercel.json`, `wrangler.toml`, `docker/`, Dependabot config
 - schema, RPC and migration design; Worker API changes; RAG/embedding changes
 - a bug that survived two fix attempts, race conditions, "only breaks sometimes"
 - refactors across many files, architecture decisions, TS migration of tricky modules

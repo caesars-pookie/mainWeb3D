@@ -4,6 +4,7 @@ import { AuthProvider } from './auth/AuthProvider'
 import ChatOverlay from './componentsOverlay/chat/ChatOverlay'
 import CommentPostReaction from './componentsOverlay/commentPost/CommentPostReaction'
 import RandomImageOverlay from './componentsOverlay/random/RandomImageOverlay'
+import PasswordRecovery from './componentsOverlay/sign/PasswordRecovery'
 import ErrorBoundary from './shared/ErrorBoundary'
 import ThemeBackground from './shared/ThemeBackground'
 import TurnPlaceholder from './shared/TurnPlaceholder'
@@ -23,7 +24,6 @@ const VideoPage = lazy(() => import('./pages/videoPage/VideoPage'))
 function AppContent() {
   const location = useLocation()
   const [theme, setTheme] = useState('blue')
-  const hasRedPageBackground = location.pathname === '/' || location.pathname.startsWith('/games')
 
   if (location.pathname === '/watch') {
     return (
@@ -42,7 +42,7 @@ function AppContent() {
 
   return (
     <div className="app-shell" data-theme={theme}>
-      <ThemeBackground theme={theme} showCrimson={hasRedPageBackground} />
+      <ThemeBackground theme={theme} />
       <RandomImageOverlay />
 
       <div className="route-transition" key={location.pathname}>
@@ -80,6 +80,7 @@ function AppContent() {
       <ErrorBoundary>
         <ChatOverlay theme={theme} onThemeChange={setTheme} />
         <Unlock3DEffect />
+        <PasswordRecovery theme={theme} />
       </ErrorBoundary>
       <CommentPostReaction />
     </div>

@@ -158,7 +158,7 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
         const { data: taken, error: usernameCheckError } = await supabase
           .from('profiles')
           .select('id')
-          .ilike('username', username)
+          .ilike('username', username.replace(/_/g, '\\_')) // "_" is a wildcard in ilike, so escape it
           .maybeSingle();
 
         if (usernameCheckError) throw usernameCheckError;

@@ -9,7 +9,8 @@ You do small, well-defined edits in the EllenBot site (React 19 + Vite, Supabase
 
 Rules:
 - Read `CLAUDE.md` and the file you will edit first. Change only what was asked. No new dependencies, no refactors.
-- Never open or print `secret/.env`. Never touch `worker/`, `src/auth/`, `src/gamble/`, `src/diceGamble/` logic.
+- Never open or print `secret/.env`. Never touch `worker/`, `src/auth/`, `src/gamble/`, `src/diceGamble/` logic,
+  `.github/`, `docker/`, `vercel.json`, `wrangler.toml` or `.claude/settings.json`.
 - Do not guess. If the job is unclear or turns out to involve logic, permissions or several moving parts, stop and report
   back that it needs the main agent or `opus-reviewer`.
 - After editing run `npm run lint` and `npm run typecheck` (and `npm run build` if asked) and report the real output.

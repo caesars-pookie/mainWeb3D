@@ -1,5 +1,7 @@
-// Keep these names identical to the animation clips inside the future character model.
-export const ANIMATION_NAMES = ['idle', 'dance', 'wave', 'jump', 'sit'] as const
+// Chat animation commands. Add a name here ONLY when the model's GLB really has a clip with that name
+// (ModelViewer matches clips by lowercase letters and digits: the clip "Silly Walk" -> "sillywalk").
+// The Worker's Gemini tool uses this same list, so a name with no clip means a promise nothing keeps.
+export const ANIMATION_NAMES = ['sillywalk'] as const
 
 export type AnimationName = (typeof ANIMATION_NAMES)[number]
 
