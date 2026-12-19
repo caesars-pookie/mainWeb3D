@@ -66,7 +66,7 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
       successAudioRef.current.currentTime = 0;
     }
 
-    const audio = new Audio(type === 'success' ? '/sounds/success.mp3' : '/sounds/fail.mp3');
+    const audio = new Audio(type === 'success' ? '/sounds/success.mp3' : '/sounds/Who the F___ Are You - Trim.mp4');
     audio.volume = 0.6;
 
     if (type === 'success') {
