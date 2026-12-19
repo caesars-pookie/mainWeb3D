@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabaseClient'; // Adjust if your file lives elsewhere
 import './SignIn.css';
 
@@ -32,10 +32,39 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
   const [status, setStatus] = useState({ type: '', text: '' }); // 'error' | 'success'
   const [showFailureVideo, setShowFailureVideo] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const failureAudioRef = useRef(null);
   const successAudioRef = useRef(null);
   const closeAfterSuccessSoundRef = useRef(false);
 
   const isSignUp = mode === 'signup';
+
+  const stopFailureSound = useCallback(() => {
+    const audio = failureAudioRef.current;
+    if (!audio) return;
+
+    audio.pause();
+    audio.currentTime = 0;
+    failureAudioRef.current = null;
+  }, []);
+
+  const playFailureSound = () => {
+    let audio = failureAudioRef.current;
+    if (!audio) {
+      audio = new Audio('/sounds/fail.mp3');
+      audio.volume = 0.3;
+      audio.loop = true;
+      failureAudioRef.current = audio;
+    }
+
+    audio.play().catch((error) => {
+      console.warn('Failed to play sign-in failure sound:', error);
+    });
+  };
+
+  useEffect(() => {
+    if (!isOpen) stopFailureSound();
+    return stopFailureSound;
+  }, [isOpen, stopFailureSound]);
 
   const toggleSuccessSound = () => {
     const audio = successAudioRef.current;
@@ -64,11 +93,6 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
 
   const playSound = (type, { closeWhenFinished = false } = {}) => {
     if (type !== 'success') {
-      const audio = new Audio('/sounds/fail.mp3');
-      audio.volume = 0.3;
-      audio.play().catch((error) => {
-        console.warn('Failed to play sign-in failure sound:', error);
-      });
       setShowFailureVideo(true);
       return;
     }
@@ -110,6 +134,8 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
   if (!isOpen) return null;
 
   const switchMode = () => {
+    stopFailureSound();
+    setShowFailureVideo(false);
     setMode(isSignUp ? 'signin' : 'signup');
     setStatus({ type: '', text: '' });
   };
@@ -147,6 +173,7 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
     setLoading(true);
     setStatus({ type: '', text: '' });
     setShowFailureVideo(false);
+    stopFailureSound();
 
     try {
       if (isSignUp) {
@@ -290,7 +317,10 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
   };
 
   return (
-    <div className="signin-overlay" onClick={onClose}>
+    <div
+      className={`signin-overlay${showFailureVideo ? ' signin-overlay--police-flash' : ''}`}
+      onClick={onClose}
+    >
       <div
         className={`signin-card${showFailureVideo ? ' signin-card--police-flash' : ''}`}
         onClick={(e) => e.stopPropagation()}
@@ -417,6 +447,10 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
               controls
               controlsList="nofullscreen"
               playsInline
+              onPlay={playFailureSound}
+              onPause={() => failureAudioRef.current?.pause()}
+              onEnded={stopFailureSound}
+              onError={stopFailureSound}
             />
           )}
 
