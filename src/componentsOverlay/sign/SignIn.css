@@ -437,6 +437,54 @@ body[data-theme="secret"] {
   outline: none;
 }
 
+.password-input-wrap {
+  position: relative;
+}
+
+.password-input-wrap input {
+  padding-right: 42px;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--si-muted);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.password-toggle-btn svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.password-toggle-btn:hover {
+  color: var(--si-accent);
+}
+
+.password-toggle-btn:focus-visible {
+  outline: 2px solid var(--si-text);
+  outline-offset: 2px;
+}
+
+.signin-failure-video {
+  display: block;
+  width: min(100%, 180px);
+  max-height: 120px;
+  margin: 0 auto;
+  border: 2px solid var(--si-field-line);
+  background: var(--si-field);
+}
+
 /* stop the browser autofill from turning inputs white */
 .input-group input:-webkit-autofill,
 .input-group input:-webkit-autofill:hover,

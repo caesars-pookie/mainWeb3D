@@ -30,6 +30,8 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
   const [loading, setLoading] = useState(false);
   const [oauthProvider, setOauthProvider] = useState('');
   const [status, setStatus] = useState({ type: '', text: '' }); // 'error' | 'success'
+  const [showFailureVideo, setShowFailureVideo] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const successAudioRef = useRef(null);
   const closeAfterSuccessSoundRef = useRef(false);
 
@@ -61,44 +63,43 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
   };
 
   const playSound = (type, { closeWhenFinished = false } = {}) => {
-    if (type === 'success' && successAudioRef.current) {
+    if (type !== 'success') {
+      setShowFailureVideo(true);
+      return;
+    }
+
+    if (successAudioRef.current) {
       successAudioRef.current.pause();
       successAudioRef.current.currentTime = 0;
     }
 
-    const audio = new Audio(type === 'success' ? '/sounds/success.mp3' : '/sounds/Who the F___ Are You - Trim.mp4');
+    const audio = new Audio('/sounds/success.mp3');
     audio.volume = 0.6;
+    successAudioRef.current = audio;
+    closeAfterSuccessSoundRef.current = closeWhenFinished;
+    onSuccessSoundChange?.({ playing: true, stop: toggleSuccessSound, keepVisibleFor: 0 });
 
-    if (type === 'success') {
-      successAudioRef.current = audio;
-      closeAfterSuccessSoundRef.current = closeWhenFinished;
-      onSuccessSoundChange?.({ playing: true, stop: toggleSuccessSound, keepVisibleFor: 0 });
-
-      audio.addEventListener('ended', () => {
-        if (successAudioRef.current === audio) {
-          successAudioRef.current = null;
-          onSuccessSoundChange?.({ playing: false, stop: null, keepVisibleFor: 0 });
-          if (closeAfterSuccessSoundRef.current) {
-            closeAfterSuccessSoundRef.current = false;
-            onClose();
-          }
+    audio.addEventListener('ended', () => {
+      if (successAudioRef.current === audio) {
+        successAudioRef.current = null;
+        onSuccessSoundChange?.({ playing: false, stop: null, keepVisibleFor: 0 });
+        if (closeAfterSuccessSoundRef.current) {
+          closeAfterSuccessSoundRef.current = false;
+          onClose();
         }
-      });
+      }
+    });
 
-      audio.play().catch(() => {
-        if (successAudioRef.current === audio) {
-          successAudioRef.current = null;
-          onSuccessSoundChange?.({ playing: false, stop: null, keepVisibleFor: 0 });
-          if (closeAfterSuccessSoundRef.current) {
-            closeAfterSuccessSoundRef.current = false;
-            onClose();
-          }
+    audio.play().catch(() => {
+      if (successAudioRef.current === audio) {
+        successAudioRef.current = null;
+        onSuccessSoundChange?.({ playing: false, stop: null, keepVisibleFor: 0 });
+        if (closeAfterSuccessSoundRef.current) {
+          closeAfterSuccessSoundRef.current = false;
+          onClose();
         }
-      });
-      return;
-    }
-
-    audio.play().catch(() => {});
+      }
+    });
   };
 
   if (!isOpen) return null;
@@ -140,6 +141,7 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
 
     setLoading(true);
     setStatus({ type: '', text: '' });
+    setShowFailureVideo(false);
 
     try {
       if (isSignUp) {
@@ -220,6 +222,7 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
       // with the stop button directly under the submit button. It closes when
       // the sound ends or when the user presses Stop Music.
       setPassword('');
+      setShowPassword(false);
       setAvatarFile(null);
       setMode('signin');
       onSuccess?.();
@@ -365,22 +368,47 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
               )}
             </div>
 
-            <input
-              type="password"
-              id="signin-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder={isSignUp ? 'At least 6 characters' : 'Enter your password'}
-              autoComplete={isSignUp ? 'new-password' : 'current-password'}
-              minLength={6}
-              required
-            />
+            <div className="password-input-wrap">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                id="signin-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={isSignUp ? 'At least 6 characters' : 'Enter your password'}
+                autoComplete={isSignUp ? 'new-password' : 'current-password'}
+                minLength={6}
+                required
+              />
+              <button
+                type="button"
+                className="password-toggle-btn"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((visible) => !visible)}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                  <circle cx="12" cy="12" r="3" />
+                  {showPassword && <path d="m3 3 18 18" />}
+                </svg>
+              </button>
+            </div>
           </div>
 
           {status.text && (
             <p className={`signin-status ${status.type}`} role="alert">
               {status.text}
             </p>
+          )}
+
+          {showFailureVideo && (
+            <video
+              className="signin-failure-video"
+              src="/sounds/Who the F___ Are You - Trim.mp4"
+              autoPlay
+              controls
+              playsInline
+            />
           )}
 
           {/not confirmed/i.test(status.text) && (
