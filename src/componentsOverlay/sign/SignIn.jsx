@@ -65,7 +65,7 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
   const playSound = (type, { closeWhenFinished = false } = {}) => {
     if (type !== 'success') {
       const audio = new Audio('/sounds/fail.mp3');
-      audio.volume = 0.4;
+      audio.volume = 0.3;
       audio.play().catch((error) => {
         console.warn('Failed to play sign-in failure sound:', error);
       });
@@ -416,7 +416,6 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
               autoPlay
               controls
               controlsList="nofullscreen"
-              muted
               playsInline
             />
           )}
