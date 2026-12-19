@@ -64,6 +64,11 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
 
   const playSound = (type, { closeWhenFinished = false } = {}) => {
     if (type !== 'success') {
+      const audio = new Audio('/sounds/fail.mp3');
+      audio.volume = 0.4;
+      audio.play().catch((error) => {
+        console.warn('Failed to play sign-in failure sound:', error);
+      });
       setShowFailureVideo(true);
       return;
     }
@@ -286,7 +291,10 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
 
   return (
     <div className="signin-overlay" onClick={onClose}>
-      <div className="signin-card" onClick={(e) => e.stopPropagation()}>
+      <div
+        className={`signin-card${showFailureVideo ? ' signin-card--police-flash' : ''}`}
+        onClick={(e) => e.stopPropagation()}
+      >
         <button
           type="button"
           className="close-modal-btn"
@@ -407,6 +415,8 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
               src="/sounds/Who the F___ Are You - Trim.mp4"
               autoPlay
               controls
+              controlsList="nofullscreen"
+              muted
               playsInline
             />
           )}
