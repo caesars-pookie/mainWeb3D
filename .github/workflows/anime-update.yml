@@ -1,7 +1,7 @@
 name: Update anime data
 
 # Refreshes public/data/anime.json from AniList with scripts/update-anime-data.mjs
-# and pushes the change to the dev branch (the branch the live site follows).
+# and pushes the change to the dev branch (a Preview branch; the live site follows main).
 #   twice a day   : --episodes-only (fast), 06:17 and 18:17 UTC
 #   every Monday   : full refresh
 #   by hand        : Actions tab -> Update anime data -> Run workflow
