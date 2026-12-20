@@ -89,7 +89,7 @@ async function embed(text) {
     throw new Error(`Gemini embedding failed (${res.status}): ${await res.text()}`)
   }
 }
-
+ 
 // Text that gets embedded: question + alternate phrasings + answer + keywords,
 // so differently-worded questions still land near this entry.
 function buildEmbeddingText(entry) {

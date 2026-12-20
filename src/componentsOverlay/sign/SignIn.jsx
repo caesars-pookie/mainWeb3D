@@ -1,8 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabaseClient'; // Adjust if your file lives elsewhere
+import TurnstileWidget, { turnstileEnabled } from '../../shared/TurnstileWidget';
 import './SignIn.css';
 
 const AVATAR_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+const MIN_PASSWORD_LENGTH = 8; // for NEW passwords; older 6-character passwords can still sign in
+const CAPTCHA_WAIT_TEXT = 'Finish the human check first, then try again.';
+// One text for a brand new email and an email that already exists, so the form does not reveal who is registered.
+const SIGNUP_CHECK_EMAIL_TEXT =
+  'Go to your emails (maybe the spam) and come back. Already registered? Sign in, or use Forgot.';
 
 async function uploadAvatar(userId, file) {
   const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
@@ -32,11 +38,16 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
   const [status, setStatus] = useState({ type: '', text: '' }); // 'error' | 'success'
   const [showFailureVideo, setShowFailureVideo] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState('');
+  const captchaRef = useRef(null);
   const failureAudioRef = useRef(null);
   const successAudioRef = useRef(null);
   const closeAfterSuccessSoundRef = useRef(false);
 
   const isSignUp = mode === 'signup';
+  // Sent to Supabase only when the human check is set up (VITE_TURNSTILE_SITE_KEY).
+  const captchaOptions = captchaToken ? { captchaToken } : {};
+  const captchaMissing = turnstileEnabled && !captchaToken;
 
   const stopFailureSound = useCallback(() => {
     const audio = failureAudioRef.current;
@@ -170,6 +181,11 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
     e.preventDefault();
     if (loading || oauthProvider) return;
 
+    if (captchaMissing) {
+      setStatus({ type: 'error', text: CAPTCHA_WAIT_TEXT });
+      return;
+    }
+
     setLoading(true);
     setStatus({ type: '', text: '' });
     setShowFailureVideo(false);
@@ -208,6 +224,7 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
             email,
             password,
             options: {
+              ...captchaOptions,
               data: { username, description: description.trim() },
               emailRedirectTo: (() => {
                 const confirmationUrl = new URL(window.location.href)
@@ -216,7 +233,7 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
               })(),
             },
           })
-        : await supabase.auth.signInWithPassword({ email, password });
+        : await supabase.auth.signInWithPassword({ email, password, options: captchaOptions });
 
       if (error) {
         playSound('fail');
@@ -225,10 +242,12 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
       }
 
       if (isSignUp) {
-        // Supabase may return a user with no identities when this email already exists.
+        // Supabase returns a user with no identities when this email already exists.
+        // Show the same reply as a new sign-up (no "already exists" error that leaks who is registered).
         if (data.user && data.user.identities?.length === 0) {
-          playSound('fail');
-          setStatus({ type: 'error', text: 'An account with this email already exists.' });
+          setStatus({ type: 'success', text: SIGNUP_CHECK_EMAIL_TEXT });
+          setMode('signin');
+          setPassword('');
           return;
         }
 
@@ -240,10 +259,7 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
         if (!data.session) {
           // Email confirmation is enabled; wait to show the celebration until
           // the user returns and signs in with the confirmed account.
-          setStatus({
-            type: 'success',
-            text: 'Go to your emails (maybe the spam) and come back.',
-          });
+          setStatus({ type: 'success', text: SIGNUP_CHECK_EMAIL_TEXT });
           setMode('signin');
           setPassword('');
           return;
@@ -268,6 +284,7 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
       });
     } finally {
       setLoading(false);
+      captchaRef.current?.reset(); // a token works once
     }
   };
 
@@ -276,13 +293,18 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
       setStatus({ type: 'error', text: 'Enter your email first.' });
       return;
     }
+    if (captchaMissing) {
+      setStatus({ type: 'error', text: CAPTCHA_WAIT_TEXT });
+      return;
+    }
 
     try {
       const { error } = await supabase.auth.resend({
         type: 'signup',
         email,
-        options: { emailRedirectTo: window.location.origin },
+        options: { emailRedirectTo: window.location.origin, ...captchaOptions },
       });
+      captchaRef.current?.reset();
       setStatus(
         error
           ? { type: 'error', text: error.message }
@@ -300,11 +322,17 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
       setStatus({ type: 'error', text: 'Enter your email first, then click Forgot.' });
       return;
     }
+    if (captchaMissing) {
+      setStatus({ type: 'error', text: CAPTCHA_WAIT_TEXT });
+      return;
+    }
 
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: window.location.origin,
+        ...captchaOptions,
       });
+      captchaRef.current?.reset();
       setStatus(
         error
           ? { type: 'error', text: error.message }
@@ -412,9 +440,9 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
                 id="signin-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder={isSignUp ? 'At least 6 characters' : 'Enter your password'}
+                placeholder={isSignUp ? `At least ${MIN_PASSWORD_LENGTH} characters` : 'Enter your password'}
                 autoComplete={isSignUp ? 'new-password' : 'current-password'}
-                minLength={6}
+                minLength={isSignUp ? MIN_PASSWORD_LENGTH : undefined}
                 required
               />
               <button
@@ -444,8 +472,6 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
               className="signin-failure-video"
               src="/sounds/Who the F___ Are You - Trim.mp4"
               autoPlay
-              controls
-              controlsList="nofullscreen"
               playsInline
               onPlay={playFailureSound}
               onPause={() => failureAudioRef.current?.pause()}
@@ -459,6 +485,8 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
               Resend confirmation email
             </button>
           )}
+
+          <TurnstileWidget ref={captchaRef} onToken={setCaptchaToken} />
 
           <button type="submit" className="submit-btn" disabled={loading}>
             {loading ? 'Please wait...' : isSignUp ? 'Sign Up' : 'Sign In'}

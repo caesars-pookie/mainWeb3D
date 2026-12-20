@@ -7,6 +7,17 @@ export const MAX_AVATAR_BYTES = 2 * 1024 * 1024 // same limit as the bucket
 
 const AVATAR_BUCKET_URL = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/avatars/`
 
+// Parsed like the browser parses it, so ".." segments cannot climb out of the avatars folder.
+function isBucketUrl(value: string): boolean {
+  try {
+    const bucket = new URL(AVATAR_BUCKET_URL)
+    const parsed = new URL(value)
+    return parsed.origin === bucket.origin && parsed.pathname.startsWith(bucket.pathname)
+  } catch {
+    return false
+  }
+}
+
 // A path on this same site. It is parsed the way the browser parses it: the browser deletes tab / new-line
 // characters and reads "\" like "/", so "/\evil.com" or "/<tab>/evil.com" would otherwise leave the site.
 function toSameSitePath(value: string): string | null {
@@ -22,6 +33,6 @@ function toSameSitePath(value: string): string | null {
 // Takes anything (a database value can be null or unexpected) and gives back a safe URL or null.
 export function safeAvatarUrl(url: unknown): string | null {
   if (typeof url !== 'string' || !url) return null
-  if (url.startsWith(AVATAR_BUCKET_URL)) return url
+  if (isBucketUrl(url)) return url
   return toSameSitePath(url)
 }

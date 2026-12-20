@@ -3,7 +3,7 @@ import { useAuth } from '../../auth/AuthContext'
 import { startedInRecovery, supabase } from '../../lib/supabaseClient'
 import './SignIn.css'
 
-const MIN_PASSWORD_LENGTH = 6 // same rule as sign-up
+const MIN_PASSWORD_LENGTH = 8 // same rule as sign-up (raise the same minimum in Supabase > Authentication)
 
 // Opens after someone clicks the link in the "Forgot?" email: the link signs them in,
 // and this is where they choose a new password (without it they could never change it).
@@ -81,7 +81,7 @@ export default function PasswordRecovery({ theme }) {
                 id="recovery-password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                placeholder="At least 6 characters"
+                placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
                 autoComplete="new-password"
                 minLength={MIN_PASSWORD_LENGTH}
                 required

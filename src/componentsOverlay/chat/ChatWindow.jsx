@@ -83,9 +83,8 @@ function ChatWindow({ onClose, onUnlockTheme, userId, onRequireSignIn }) {
     }
   }, [userId])
 
-  // Permanently deletes this user's saved chat history (needs the delete
-  // RLS policy from supabase_sql/02_chat_delete_policy.sql) and resets the
-  // window back to the greeting.
+  // Permanently deletes this user's saved chat history (needs a delete RLS policy on chat_messages
+  // for the row owner, set up in Supabase) and resets the window back to the greeting.
   const clearChat = async () => {
     if (!userId || clearing) return
     const confirmed = window.confirm('Delete your chat history with Ellen? This cannot be undone.')
@@ -239,7 +238,7 @@ function ChatWindow({ onClose, onUnlockTheme, userId, onRequireSignIn }) {
             aria-label="Clear chat history"
             title="Clear chat history"
           >
-            &#128465;
+            <img src="/hang/trash.png" alt="" aria-hidden="true" />
           </button>
         )}
       </div>

@@ -345,12 +345,12 @@ an admin in one atomic step. See the gamble section above.
 
 ```powershell
 node scripts/update-anime-data.mjs
-node scripts/update-anime-data.mjs --count 2000
+node scripts/update-anime-data.mjs --count 5000
 node scripts/update-anime-data.mjs --episodes-only
 node scripts/update-anime-data.mjs "C:\full\path\to\anime.json"
 ```
 
-The full refresh loads the top 2000 popular AniList anime by default, follows
+The full refresh loads the top 5000 popular AniList anime by default, follows
 season relations, and refreshes episode fields. Use `--count 500` to choose a
 different catalog size. `--episodes-only` is cheaper and intended for frequent
 runs. Failures leave the existing JSON untouched.

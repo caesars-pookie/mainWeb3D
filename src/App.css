@@ -685,6 +685,30 @@ button { cursor: pointer; }
 .main-panel {
   min-width: 0;
   padding: clamp(3rem, 9vw, 7rem) 0 4rem;
+  
+}
+
+.main-page-content {
+  --torn-size: 3rem 5.208rem, 2.6rem 5.208rem, calc(100% - 5.1rem) 100%;
+  --torn-pos: 0 0, 100% 0, 2.55rem 0;
+  width: calc(100% + 2rem);
+  margin-inline: -1rem;
+  padding-inline: 1rem;
+  isolation: isolate;
+}
+
+.main-page-content::before {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  left: 50%;
+  width: min(88vw, calc(100% + 18rem));
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--panel) 32%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--blue) 60%, transparent);
+  backdrop-filter: blur(0.75px);
+  content: '';
+  pointer-events: none;
 }
 
 .eyebrow {
@@ -1182,6 +1206,7 @@ button { cursor: pointer; }
   .site-header, .AppMainMenu { width: calc(100% - 2rem); }
   .site-header { padding: 1.125rem 0; }
   .main-panel { padding-top: 4rem; }
+  .main-page-content { width: calc(100% + 1rem); margin-inline: -0.5rem; padding-inline: 0.5rem; }
   .game-grid { display: grid; position: static; grid-template-columns: 1fr; width: 100%; margin-left: 0; min-height: 0; gap: 0.75rem; }
   .game-card { position: relative; inset: auto; width: 100%; height: auto; min-height: 8.125rem; }
   .game-card:nth-child(n) { left: auto; width: 100%; clip-path: polygon(calc(100% - 2.016rem) 0%, calc(100% - 2.016rem) 0.691%, calc(100% - 1.848rem) 1.383%, calc(100% - 1.68rem) 2.074%, calc(100% - 1.568rem) 2.765%, calc(100% - 1.512rem) 3.457%, calc(100% - 1.4rem) 4.148%, calc(100% - 1.344rem) 4.84%, calc(100% - 1.288rem) 5.531%, calc(100% - 1.232rem) 6.222%, calc(100% - 1.176rem) 6.914%, calc(100% - 1.12rem) 7.605%, calc(100% - 1.064rem) 8.296%, calc(100% - 1.064rem) 8.988%, calc(100% - 1.008rem) 9.679%, calc(100% - 1.064rem) 10.37%, calc(100% - 1.008rem) 11.062%, calc(100% - 1.064rem) 11.753%, calc(100% - 1.008rem) 12.444%, calc(100% - 1.232rem) 13.136%, calc(100% - 1.456rem) 13.827%, calc(100% - 1.4rem) 14.519%, calc(100% - 1.456rem) 15.21%, calc(100% - 1.4rem) 15.901%, calc(100% - 1.456rem) 16.593%, calc(100% - 1.4rem) 17.284%, calc(100% - 1.624rem) 17.975%, calc(100% - 2.016rem) 18.667%, calc(100% - 1.624rem) 19.358%, calc(100% - 1.344rem) 20.049%, calc(100% - 1.12rem) 20.741%, calc(100% - 0.952rem) 21.432%, calc(100% - 0.784rem) 22.123%, calc(100% - 0.616rem) 22.815%, calc(100% - 0.56rem) 23.506%, calc(100% - 0.56rem) 24.198%, calc(100% - 0.56rem) 24.889%, calc(100% - 0.56rem) 25.58%, calc(100% - 0.56rem) 26.272%, calc(100% - 0.616rem) 26.963%, calc(100% - 0.672rem) 27.654%, calc(100% - 0.672rem) 28.346%, calc(100% - 0.728rem) 29.037%, calc(100% - 0.784rem) 29.728%, calc(100% - 0.84rem) 30.42%, calc(100% - 0.896rem) 31.111%, calc(100% - 0.952rem) 31.802%, calc(100% - 1.008rem) 32.494%, calc(100% - 1.064rem) 33.185%, calc(100% - 1.12rem) 33.877%, calc(100% - 1.176rem) 34.568%, calc(100% - 1.232rem) 35.259%, calc(100% - 1.288rem) 35.951%, calc(100% - 1.344rem) 36.642%, calc(100% - 1.4rem) 37.333%, calc(100% - 1.456rem) 38.025%, calc(100% - 1.512rem) 38.716%, calc(100% - 1.624rem) 39.407%, calc(100% - 1.68rem) 40.099%, calc(100% - 1.792rem) 40.79%, calc(100% - 1.848rem) 41.481%, calc(100% - 1.736rem) 42.173%, calc(100% - 1.624rem) 42.864%, calc(100% - 1.512rem) 43.556%, calc(100% - 1.344rem) 44.247%, calc(100% - 1.176rem) 44.938%, calc(100% - 1.008rem) 45.63%, calc(100% - 0.728rem) 46.321%, calc(100% - 0.392rem) 47.012%, calc(100% - 0.056rem) 47.704%, calc(100% - 0.168rem) 48.395%, calc(100% - 0rem) 49.086%, calc(100% - 0.168rem) 49.778%, calc(100% - 0.056rem) 50.469%, calc(100% - 0.168rem) 51.16%, calc(100% - 0.336rem) 51.852%, calc(100% - 0.448rem) 52.543%, calc(100% - 0.504rem) 53.235%, calc(100% - 0.392rem) 53.926%, calc(100% - 0.56rem) 54.617%, calc(100% - 0.448rem) 55.309%, calc(100% - 0.56rem) 56%, calc(100% - 0.728rem) 56.691%, calc(100% - 0.84rem) 57.383%, calc(100% - 0.952rem) 58.074%, calc(100% - 1.12rem) 58.765%, calc(100% - 1.232rem) 59.457%, calc(100% - 1.344rem) 60.148%, calc(100% - 1.456rem) 60.84%, calc(100% - 1.568rem) 61.531%, calc(100% - 1.68rem) 62.222%, calc(100% - 1.792rem) 62.914%, calc(100% - 1.904rem) 63.605%, calc(100% - 2.016rem) 64.296%, calc(100% - 2.016rem) 64.988%, calc(100% - 1.848rem) 65.679%, calc(100% - 1.68rem) 66.37%, calc(100% - 1.568rem) 67.062%, calc(100% - 1.512rem) 67.753%, calc(100% - 1.4rem) 68.444%, calc(100% - 1.344rem) 69.136%, calc(100% - 1.288rem) 69.827%, calc(100% - 1.232rem) 70.519%, calc(100% - 1.176rem) 71.21%, calc(100% - 1.12rem) 71.901%, calc(100% - 1.064rem) 72.593%, calc(100% - 1.064rem) 73.284%, calc(100% - 1.008rem) 73.975%, calc(100% - 1.064rem) 74.667%, calc(100% - 1.008rem) 75.358%, calc(100% - 1.064rem) 76.049%, calc(100% - 1.008rem) 76.741%, calc(100% - 1.232rem) 77.432%, calc(100% - 1.456rem) 78.123%, calc(100% - 1.4rem) 78.815%, calc(100% - 1.456rem) 79.506%, calc(100% - 1.4rem) 80.198%, calc(100% - 1.456rem) 80.889%, calc(100% - 1.4rem) 81.58%, calc(100% - 1.624rem) 82.272%, calc(100% - 2.016rem) 82.963%, calc(100% - 1.624rem) 83.654%, calc(100% - 1.344rem) 84.346%, calc(100% - 1.12rem) 85.037%, calc(100% - 0.952rem) 85.728%, calc(100% - 0.784rem) 86.42%, calc(100% - 0.616rem) 87.111%, calc(100% - 0.56rem) 87.802%, calc(100% - 0.56rem) 88.494%, calc(100% - 0.56rem) 89.185%, calc(100% - 0.56rem) 89.877%, calc(100% - 0.56rem) 90.568%, calc(100% - 0.616rem) 91.259%, calc(100% - 0.672rem) 91.951%, calc(100% - 0.672rem) 92.642%, calc(100% - 0.728rem) 93.333%, calc(100% - 0.784rem) 94.025%, calc(100% - 0.84rem) 94.716%, calc(100% - 0.896rem) 95.407%, calc(100% - 0.952rem) 96.099%, calc(100% - 1.008rem) 96.79%, calc(100% - 1.064rem) 97.481%, calc(100% - 1.12rem) 98.173%, calc(100% - 1.176rem) 98.864%, calc(100% - 1.232rem) 99.556%, calc(100% - 1.232rem) 100%, 0.392rem 100%, 0.392rem 99.556%, 0.504rem 98.864%, 0.448rem 98.173%, 0.336rem 97.481%, 0.168rem 96.79%, 0.056rem 96.099%, 0.168rem 95.407%, 0rem 94.716%, 0.168rem 94.025%, 0.056rem 93.333%, 0.392rem 92.642%, 0.728rem 91.951%, 1.008rem 91.259%, 1.176rem 90.568%, 1.344rem 89.877%, 1.512rem 89.185%, 1.624rem 88.494%, 1.736rem 87.802%, 1.848rem 87.111%, 1.792rem 86.42%, 1.68rem 85.728%, 1.624rem 85.037%, 1.512rem 84.346%, 1.456rem 83.654%, 1.4rem 82.963%, 1.344rem 82.272%, 1.288rem 81.58%, 1.232rem 80.889%, 1.176rem 80.198%, 1.12rem 79.506%, 1.064rem 78.815%, 1.008rem 78.123%, 0.952rem 77.432%, 0.896rem 76.741%, 0.84rem 76.049%, 0.784rem 75.358%, 0.728rem 74.667%, 0.672rem 73.975%, 0.672rem 73.284%, 0.616rem 72.593%, 0.56rem 71.901%, 0.56rem 71.21%, 0.56rem 70.519%, 0.56rem 69.827%, 0.56rem 69.136%, 0.616rem 68.444%, 0.784rem 67.753%, 0.952rem 67.062%, 1.12rem 66.37%, 1.344rem 65.679%, 1.624rem 64.988%, 2.016rem 64.296%, 1.624rem 63.605%, 1.4rem 62.914%, 1.456rem 62.222%, 1.4rem 61.531%, 1.456rem 60.84%, 1.4rem 60.148%, 1.456rem 59.457%, 1.232rem 58.765%, 1.008rem 58.074%, 1.064rem 57.383%, 1.008rem 56.691%, 1.064rem 56%, 1.008rem 55.309%, 1.064rem 54.617%, 1.064rem 53.926%, 1.12rem 53.235%, 1.176rem 52.543%, 1.232rem 51.852%, 1.288rem 51.16%, 1.344rem 50.469%, 1.4rem 49.778%, 1.512rem 49.086%, 1.568rem 48.395%, 1.68rem 47.704%, 1.848rem 47.012%, 2.016rem 46.321%, 2.016rem 45.63%, 1.904rem 44.938%, 1.792rem 44.247%, 1.68rem 43.556%, 1.568rem 42.864%, 1.456rem 42.173%, 1.344rem 41.481%, 1.232rem 40.79%, 1.12rem 40.099%, 0.952rem 39.407%, 0.84rem 38.716%, 0.728rem 38.025%, 0.56rem 37.333%, 0.448rem 36.642%, 0.56rem 35.951%, 0.392rem 35.259%, 0.504rem 34.568%, 0.448rem 33.877%, 0.336rem 33.185%, 0.168rem 32.494%, 0.056rem 31.802%, 0.168rem 31.111%, 0rem 30.42%, 0.168rem 29.728%, 0.056rem 29.037%, 0.392rem 28.346%, 0.728rem 27.654%, 1.008rem 26.963%, 1.176rem 26.272%, 1.344rem 25.58%, 1.512rem 24.889%, 1.624rem 24.198%, 1.736rem 23.506%, 1.848rem 22.815%, 1.792rem 22.123%, 1.68rem 21.432%, 1.624rem 20.741%, 1.512rem 20.049%, 1.456rem 19.358%, 1.4rem 18.667%, 1.344rem 17.975%, 1.288rem 17.284%, 1.232rem 16.593%, 1.176rem 15.901%, 1.12rem 15.21%, 1.064rem 14.519%, 1.008rem 13.827%, 0.952rem 13.136%, 0.896rem 12.444%, 0.84rem 11.753%, 0.784rem 11.062%, 0.728rem 10.37%, 0.672rem 9.679%, 0.672rem 8.988%, 0.616rem 8.296%, 0.56rem 7.605%, 0.56rem 6.914%, 0.56rem 6.222%, 0.56rem 5.531%, 0.56rem 4.84%, 0.616rem 4.148%, 0.784rem 3.457%, 0.952rem 2.765%, 1.12rem 2.074%, 1.344rem 1.383%, 1.624rem 0.691%, 2.016rem 0%); }
@@ -1460,6 +1485,7 @@ button { cursor: pointer; }
 .chat-theme-picker,
 .chat-overlay .chat-launcher,
 .chat-overlay .chat-window,
+.app-shell .main-page-content::before,
 .app-shell .main-page-content .page-intro,
 .app-shell[data-theme="light-blue"] .main-page-content .page-intro,
 .app-shell .about-page[open],
