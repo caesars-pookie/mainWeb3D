@@ -2,6 +2,10 @@
 
 No Opus on this plan: `opus-reviewer` runs on Sonnet. Same rules, so go slower on security work and re-read every diff.
 
+**Where this applies:** `haiku-worker` and `opus-reviewer` are Claude Code subagents. In a claude.ai chat with MCP tools there is
+no subagent tool: do the work yourself, follow the same care (slow and re-read diffs for security, Worker, DB, CI), and say
+that you did not delegate. Do not claim a subagent ran when none did.
+
 Default model: Sonnet. Judge every task. If another model fits better, say so before starting
 ("Haiku can do this" / "this is Opus work") and either hand it to the matching subagent or ask the owner to switch
 (`/model haiku|sonnet|opus`). Do not switch for tiny edits: switching costs time.

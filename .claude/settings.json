@@ -4,12 +4,29 @@
       "Read(./secret/**)",
       "Edit(./secret/**)",
       "Read(./.env*)",
+      "Read(**/.env*)",
+      "Read(**/.dev.vars*)",
       "Read(./docker/.env.docker)",
       "Bash(cat *secret*)",
       "Bash(type *secret*)",
       "Bash(Get-Content *secret*)",
       "Bash(git push origin main:*)",
-      "Bash(git push * main:*)"
+      "Bash(git push * main:*)",
+      "Bash(git push * HEAD:main*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * --delete*)",
+      "Bash(wrangler secret*)",
+      "Bash(npx wrangler secret*)",
+      "Bash(wrangler deploy*)",
+      "Bash(npx wrangler deploy*)",
+      "Bash(supabase db*)",
+      "Bash(npx supabase*)",
+      "Bash(vercel --prod*)",
+      "Bash(vercel deploy --prod*)",
+      "Edit(./.claude/settings.json)",
+      "Edit(./.claude/settings.local.json)"
     ]
   }
 }

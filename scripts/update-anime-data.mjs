@@ -7,9 +7,9 @@
 //     node scripts/update-anime-data.mjs --episodes-only  → fast refresh: only latest/next episode info
 //
 // - It needs no API key and no extra packages (Node 18 or newer).
-// - Full refresh: asks AniList for the top 2000 most popular non-adult anime by default, then
+// - Full refresh: asks AniList for the top 5000 most popular non-adult anime by default, then
 //   follows prequel/sequel relations to pull in any season that's part of the same
-//   show but wasn't popular enough to be in that top 2000 on its own (a new Season 3/4,
+//   show but wasn't popular enough to be in that top 5000 on its own (a new Season 3/4,
 //   say), then refreshes episode info for whatever is currently RELEASING.
 // - --episodes-only: skips all of that and only updates latestEpisode / lastAiredAt /
 //   nextEpisode / nextAiringAt for anime already marked RELEASING in the existing file.
@@ -39,7 +39,7 @@ const countValue = countFlagIndex >= 0
   ? args[countFlagIndex + 1]
   : inlineCountArg?.slice('--count='.length)
 const parsedCount = Number.parseInt(countValue ?? '', 10)
-const HOW_MANY = Number.isInteger(parsedCount) && parsedCount > 0 ? parsedCount : 2000
+const HOW_MANY = Number.isInteger(parsedCount) && parsedCount > 0 ? parsedCount : 5000
 
 const outPathArg = args.find((arg, index) =>
   !arg.startsWith('--') &&
