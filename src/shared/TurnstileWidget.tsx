@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
 
 // Cloudflare Turnstile "are you human" check for sign-up, sign-in and password reset.
 // The site key is public (VITE_TURNSTILE_SITE_KEY). The secret key lives ONLY in the Supabase dashboard
@@ -49,7 +49,7 @@ const TurnstileWidget = forwardRef<TurnstileHandle, Props>(function TurnstileWid
   const boxRef = useRef<HTMLDivElement>(null)
   const widgetIdRef = useRef<string | undefined>(undefined)
   const onTokenRef = useRef(onToken)
-
+  const [failed, setFailed] = useState(false)
   useEffect(() => {
     onTokenRef.current = onToken
   })
@@ -76,7 +76,12 @@ const TurnstileWidget = forwardRef<TurnstileHandle, Props>(function TurnstileWid
           'error-callback': () => onTokenRef.current(''),
         })
       })
-      .catch(() => onTokenRef.current(''))
+      .catch((error) => {
+        // Say it out loud (console + a line under the form) so a bad key or a blocked script is not a silent blank.
+        console.error('Turnstile could not start:', error)
+        setFailed(true)
+        onTokenRef.current('')
+      })
 
     return () => {
       cancelled = true
@@ -86,6 +91,13 @@ const TurnstileWidget = forwardRef<TurnstileHandle, Props>(function TurnstileWid
   }, [])
 
   if (!SITE_KEY) return null
+  if (failed) {
+    return (
+      <p role="alert" style={{ margin: 0, textAlign: 'center', fontSize: '0.8rem' }}>
+        The human check could not load. Turn off your ad blocker for this site, or reload the page.
+      </p>
+    )
+  }
   return <div ref={boxRef} style={{ display: 'flex', justifyContent: 'center' }} />
 })
 
