@@ -128,6 +128,7 @@ node scripts/ingest_faq.js
 
 - Browser-safe (in `secret/.env` locally and in Vercel env): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`,
   `VITE_TURNSTILE_SITE_KEY` (public Turnstile site key, optional), `VITE_API_BASE_URL` (only if `/api` is not proxied).
+  In Vercel's form the NAME goes in the Key box and ONLY the value goes in the Value box (pasting `NAME=value` there broke the check once).
 - Worker (Wrangler secrets, never in source): `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL`,
   `ALLOWED_ORIGIN` (comma-separated; Vercel preview URLs of this project are allowed by regex).
 - Turnstile secret key: only in the Supabase dashboard (Authentication > Attack Protection), nowhere else.
@@ -149,7 +150,7 @@ grouped, majors by hand, targets `dev`).
   Preview deploy; Unity builds under `/unity/` may need a looser rule than the app.
 - The Worker IP guard is best effort (in memory, per isolate). The real chat limits are the per-user burst limit (`CHAT_LIMITER` in
   `wrangler.toml`) and the per-user/day Postgres limit.
-- The human check only works after the owner turns on CAPTCHA in Supabase and sets the site key. Until then sign-up has no bot check.
+- The human check (Turnstile) is live on the dev site and CAPTCHA is on in Supabase. Production (`main`) still needs the same site key (already in Vercel for Production) and the code merged. If sign-in ever shows "the human check could not load", read the red `Turnstile could not start:` line in the browser console.
 - `/3d/:modelId` is not re-gated; only the `/3d` catalog checks the unlock.
 - Chat only checks that a 3D model page is open, not that the model has the clip it announces.
 - Docker: the frontend container has no `/api` proxy and the API container runs `wrangler dev` with secrets passed as plain env vars
