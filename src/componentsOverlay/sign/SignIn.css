@@ -529,6 +529,16 @@ body[data-theme="secret"] {
   background: var(--si-field);
 }
 
+.signin-failure-video--preparing {
+  position: fixed;
+  top: 0;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* stop the browser autofill from turning inputs white */
 .input-group input:-webkit-autofill,
 .input-group input:-webkit-autofill:hover,
