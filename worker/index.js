@@ -87,6 +87,12 @@ async function requireUser(c, next) {
     return c.json({ error: 'Sign in to chat with Ellen.' }, 401)
   }
 
+  // A real Supabase token is a JWT: three dot-separated parts (kept well under 8 KB even with OAuth profile data).
+  // Anything else is refused here, so junk tokens cost no Supabase call.
+  if (token.length > 8192 || token.split('.').length !== 3) {
+    return c.json({ error: 'Your session expired. Please sign in again.' }, 401)
+  }
+
   const supabaseAdmin = getSupabaseAdmin(c.env)
   const { data, error } = await supabaseAdmin.auth.getUser(token)
   if (error || !data?.user) {

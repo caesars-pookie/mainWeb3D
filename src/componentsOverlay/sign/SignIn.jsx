@@ -1,8 +1,14 @@
-import React, { useState, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabaseClient'; // Adjust if your file lives elsewhere
+import TurnstileWidget, { turnstileEnabled } from '../../shared/TurnstileWidget';
 import './SignIn.css';
 
 const AVATAR_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+const MIN_PASSWORD_LENGTH = 8; // for NEW passwords; older 6-character passwords can still sign in
+const CAPTCHA_WAIT_TEXT = 'Finish the human check first, then try again.';
+// One text for a brand new email and an email that already exists, so the form does not reveal who is registered.
+const SIGNUP_CHECK_EMAIL_TEXT =
+  'Go to your emails (maybe the spam) and come back. Already registered? Sign in, or use Forgot.';
 
 async function uploadAvatar(userId, file) {
   const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
@@ -30,10 +36,46 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
   const [loading, setLoading] = useState(false);
   const [oauthProvider, setOauthProvider] = useState('');
   const [status, setStatus] = useState({ type: '', text: '' }); // 'error' | 'success'
+  const [showFailureVideo, setShowFailureVideo] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState('');
+  const captchaRef = useRef(null);
+  const failureAudioRef = useRef(null);
   const successAudioRef = useRef(null);
   const closeAfterSuccessSoundRef = useRef(false);
 
   const isSignUp = mode === 'signup';
+  // Sent to Supabase only when the human check is set up (VITE_TURNSTILE_SITE_KEY).
+  const captchaOptions = captchaToken ? { captchaToken } : {};
+  const captchaMissing = turnstileEnabled && !captchaToken;
+
+  const stopFailureSound = useCallback(() => {
+    const audio = failureAudioRef.current;
+    if (!audio) return;
+
+    audio.pause();
+    audio.currentTime = 0;
+    failureAudioRef.current = null;
+  }, []);
+
+  const playFailureSound = () => {
+    let audio = failureAudioRef.current;
+    if (!audio) {
+      audio = new Audio('/sounds/fail.mp3');
+      audio.volume = 0.3;
+      audio.loop = true;
+      failureAudioRef.current = audio;
+    }
+
+    audio.play().catch((error) => {
+      console.warn('Failed to play sign-in failure sound:', error);
+    });
+  };
+
+  useEffect(() => {
+    if (!isOpen) stopFailureSound();
+    return stopFailureSound;
+  }, [isOpen, stopFailureSound]);
 
   const toggleSuccessSound = () => {
     const audio = successAudioRef.current;
@@ -61,49 +103,50 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
   };
 
   const playSound = (type, { closeWhenFinished = false } = {}) => {
-    if (type === 'success' && successAudioRef.current) {
+    if (type !== 'success') {
+      setShowFailureVideo(true);
+      return;
+    }
+
+    if (successAudioRef.current) {
       successAudioRef.current.pause();
       successAudioRef.current.currentTime = 0;
     }
 
-    const audio = new Audio(type === 'success' ? '/sounds/success.mp3' : '/sounds/fail.mp3');
+    const audio = new Audio('/sounds/success.mp3');
     audio.volume = 0.6;
+    successAudioRef.current = audio;
+    closeAfterSuccessSoundRef.current = closeWhenFinished;
+    onSuccessSoundChange?.({ playing: true, stop: toggleSuccessSound, keepVisibleFor: 0 });
 
-    if (type === 'success') {
-      successAudioRef.current = audio;
-      closeAfterSuccessSoundRef.current = closeWhenFinished;
-      onSuccessSoundChange?.({ playing: true, stop: toggleSuccessSound, keepVisibleFor: 0 });
-
-      audio.addEventListener('ended', () => {
-        if (successAudioRef.current === audio) {
-          successAudioRef.current = null;
-          onSuccessSoundChange?.({ playing: false, stop: null, keepVisibleFor: 0 });
-          if (closeAfterSuccessSoundRef.current) {
-            closeAfterSuccessSoundRef.current = false;
-            onClose();
-          }
+    audio.addEventListener('ended', () => {
+      if (successAudioRef.current === audio) {
+        successAudioRef.current = null;
+        onSuccessSoundChange?.({ playing: false, stop: null, keepVisibleFor: 0 });
+        if (closeAfterSuccessSoundRef.current) {
+          closeAfterSuccessSoundRef.current = false;
+          onClose();
         }
-      });
+      }
+    });
 
-      audio.play().catch(() => {
-        if (successAudioRef.current === audio) {
-          successAudioRef.current = null;
-          onSuccessSoundChange?.({ playing: false, stop: null, keepVisibleFor: 0 });
-          if (closeAfterSuccessSoundRef.current) {
-            closeAfterSuccessSoundRef.current = false;
-            onClose();
-          }
+    audio.play().catch(() => {
+      if (successAudioRef.current === audio) {
+        successAudioRef.current = null;
+        onSuccessSoundChange?.({ playing: false, stop: null, keepVisibleFor: 0 });
+        if (closeAfterSuccessSoundRef.current) {
+          closeAfterSuccessSoundRef.current = false;
+          onClose();
         }
-      });
-      return;
-    }
-
-    audio.play().catch(() => {});
+      }
+    });
   };
 
   if (!isOpen) return null;
 
   const switchMode = () => {
+    stopFailureSound();
+    setShowFailureVideo(false);
     setMode(isSignUp ? 'signin' : 'signup');
     setStatus({ type: '', text: '' });
   };
@@ -138,8 +181,15 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
     e.preventDefault();
     if (loading || oauthProvider) return;
 
+    if (captchaMissing) {
+      setStatus({ type: 'error', text: CAPTCHA_WAIT_TEXT });
+      return;
+    }
+
     setLoading(true);
     setStatus({ type: '', text: '' });
+    setShowFailureVideo(false);
+    stopFailureSound();
 
     try {
       if (isSignUp) {
@@ -174,6 +224,7 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
             email,
             password,
             options: {
+              ...captchaOptions,
               data: { username, description: description.trim() },
               emailRedirectTo: (() => {
                 const confirmationUrl = new URL(window.location.href)
@@ -182,7 +233,7 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
               })(),
             },
           })
-        : await supabase.auth.signInWithPassword({ email, password });
+        : await supabase.auth.signInWithPassword({ email, password, options: captchaOptions });
 
       if (error) {
         playSound('fail');
@@ -191,10 +242,12 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
       }
 
       if (isSignUp) {
-        // Supabase may return a user with no identities when this email already exists.
+        // Supabase returns a user with no identities when this email already exists.
+        // Show the same reply as a new sign-up (no "already exists" error that leaks who is registered).
         if (data.user && data.user.identities?.length === 0) {
-          playSound('fail');
-          setStatus({ type: 'error', text: 'An account with this email already exists.' });
+          setStatus({ type: 'success', text: SIGNUP_CHECK_EMAIL_TEXT });
+          setMode('signin');
+          setPassword('');
           return;
         }
 
@@ -206,10 +259,7 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
         if (!data.session) {
           // Email confirmation is enabled; wait to show the celebration until
           // the user returns and signs in with the confirmed account.
-          setStatus({
-            type: 'success',
-            text: 'Go to your emails (maybe the spam) and come back.',
-          });
+          setStatus({ type: 'success', text: SIGNUP_CHECK_EMAIL_TEXT });
           setMode('signin');
           setPassword('');
           return;
@@ -220,6 +270,7 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
       // with the stop button directly under the submit button. It closes when
       // the sound ends or when the user presses Stop Music.
       setPassword('');
+      setShowPassword(false);
       setAvatarFile(null);
       setMode('signin');
       onSuccess?.();
@@ -233,6 +284,7 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
       });
     } finally {
       setLoading(false);
+      captchaRef.current?.reset(); // a token works once
     }
   };
 
@@ -241,13 +293,18 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
       setStatus({ type: 'error', text: 'Enter your email first.' });
       return;
     }
+    if (captchaMissing) {
+      setStatus({ type: 'error', text: CAPTCHA_WAIT_TEXT });
+      return;
+    }
 
     try {
       const { error } = await supabase.auth.resend({
         type: 'signup',
         email,
-        options: { emailRedirectTo: window.location.origin },
+        options: { emailRedirectTo: window.location.origin, ...captchaOptions },
       });
+      captchaRef.current?.reset();
       setStatus(
         error
           ? { type: 'error', text: error.message }
@@ -265,11 +322,17 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
       setStatus({ type: 'error', text: 'Enter your email first, then click Forgot.' });
       return;
     }
+    if (captchaMissing) {
+      setStatus({ type: 'error', text: CAPTCHA_WAIT_TEXT });
+      return;
+    }
 
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: window.location.origin,
+        ...captchaOptions,
       });
+      captchaRef.current?.reset();
       setStatus(
         error
           ? { type: 'error', text: error.message }
@@ -282,8 +345,14 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
   };
 
   return (
-    <div className="signin-overlay" onClick={onClose}>
-      <div className="signin-card" onClick={(e) => e.stopPropagation()}>
+    <div
+      className={`signin-overlay${showFailureVideo ? ' signin-overlay--police-flash' : ''}`}
+      onClick={onClose}
+    >
+      <div
+        className={`signin-card${showFailureVideo ? ' signin-card--police-flash' : ''}`}
+        onClick={(e) => e.stopPropagation()}
+      >
         <button
           type="button"
           className="close-modal-btn"
@@ -365,16 +434,31 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
               )}
             </div>
 
-            <input
-              type="password"
-              id="signin-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder={isSignUp ? 'At least 6 characters' : 'Enter your password'}
-              autoComplete={isSignUp ? 'new-password' : 'current-password'}
-              minLength={6}
-              required
-            />
+            <div className="password-input-wrap">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                id="signin-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={isSignUp ? `At least ${MIN_PASSWORD_LENGTH} characters` : 'Enter your password'}
+                autoComplete={isSignUp ? 'new-password' : 'current-password'}
+                minLength={isSignUp ? MIN_PASSWORD_LENGTH : undefined}
+                required
+              />
+              <button
+                type="button"
+                className="password-toggle-btn"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((visible) => !visible)}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                  <circle cx="12" cy="12" r="3" />
+                  {showPassword && <path d="m3 3 18 18" />}
+                </svg>
+              </button>
+            </div>
           </div>
 
           {status.text && (
@@ -383,11 +467,26 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
             </p>
           )}
 
+          {showFailureVideo && (
+            <video
+              className="signin-failure-video"
+              src="/sounds/Who the F___ Are You - Trim.mp4"
+              autoPlay
+              playsInline
+              onPlay={playFailureSound}
+              onPause={() => failureAudioRef.current?.pause()}
+              onEnded={stopFailureSound}
+              onError={stopFailureSound}
+            />
+          )}
+
           {/not confirmed/i.test(status.text) && (
             <button type="button" className="mode-switch-btn" onClick={handleResendConfirmation}>
               Resend confirmation email
             </button>
           )}
+
+          <TurnstileWidget ref={captchaRef} onToken={setCaptchaToken} />
 
           <button type="submit" className="submit-btn" disabled={loading}>
             {loading ? 'Please wait...' : isSignUp ? 'Sign Up' : 'Sign In'}
