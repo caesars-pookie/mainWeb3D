@@ -94,7 +94,7 @@ const TurnstileWidget = forwardRef<TurnstileHandle, Props>(function TurnstileWid
   if (failed) {
     return (
       <p role="alert" style={{ margin: 0, textAlign: 'center', fontSize: '0.8rem' }}>
-        The human check could not load. Turn off your ad blocker for this site, or reload the page.
+        The human check could not load. Reload the page. If it keeps happening, you can still sign in with Google, GitHub, Facebook or Discord below.
       </p>
     )
   }
