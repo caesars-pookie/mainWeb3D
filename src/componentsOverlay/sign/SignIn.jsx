@@ -40,6 +40,7 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
   const [showPassword, setShowPassword] = useState(false);
   const [captchaToken, setCaptchaToken] = useState('');
   const captchaRef = useRef(null);
+  const failureVideoRef = useRef(null);
   const failureAudioRef = useRef(null);
   const successAudioRef = useRef(null);
   const closeAfterSuccessSoundRef = useRef(false);
@@ -58,6 +59,27 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
     failureAudioRef.current = null;
   }, []);
 
+  const stopFailureVideo = useCallback(() => {
+    const video = failureVideoRef.current;
+    if (!video) return;
+
+    video.pause();
+    video.currentTime = 0;
+    video.muted = true;
+  }, []);
+
+  const prepareFailureVideo = () => {
+    const video = failureVideoRef.current;
+    if (!video) return;
+
+    video.pause();
+    video.currentTime = 0;
+    video.muted = true;
+    video.play().catch((error) => {
+      console.warn('Failed to prepare sign-in failure video:', error);
+    });
+  };
+
   const playFailureSound = () => {
     let audio = failureAudioRef.current;
     if (!audio) {
@@ -73,9 +95,15 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
   };
 
   useEffect(() => {
-    if (!isOpen) stopFailureSound();
-    return stopFailureSound;
-  }, [isOpen, stopFailureSound]);
+    if (!isOpen) {
+      stopFailureSound();
+      stopFailureVideo();
+    }
+    return () => {
+      stopFailureSound();
+      stopFailureVideo();
+    };
+  }, [isOpen, stopFailureSound, stopFailureVideo]);
 
   const toggleSuccessSound = () => {
     const audio = successAudioRef.current;
@@ -105,6 +133,15 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
   const playSound = (type, { closeWhenFinished = false } = {}) => {
     if (type !== 'success') {
       setShowFailureVideo(true);
+      const video = failureVideoRef.current;
+      if (video) {
+        video.currentTime = 0;
+        video.muted = false;
+        video.play().catch((error) => {
+          console.warn('Failed to play sign-in failure video:', error);
+        });
+      }
+      playFailureSound();
       return;
     }
 
@@ -146,6 +183,7 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
 
   const switchMode = () => {
     stopFailureSound();
+    stopFailureVideo();
     setShowFailureVideo(false);
     setMode(isSignUp ? 'signin' : 'signup');
     setStatus({ type: '', text: '' });
@@ -190,6 +228,7 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
     setStatus({ type: '', text: '' });
     setShowFailureVideo(false);
     stopFailureSound();
+    prepareFailureVideo();
 
     try {
       if (isSignUp) {
@@ -245,6 +284,7 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
         // Supabase returns a user with no identities when this email already exists.
         // Show the same reply as a new sign-up (no "already exists" error that leaks who is registered).
         if (data.user && data.user.identities?.length === 0) {
+          stopFailureVideo();
           setStatus({ type: 'success', text: SIGNUP_CHECK_EMAIL_TEXT });
           setMode('signin');
           setPassword('');
@@ -259,6 +299,7 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
         if (!data.session) {
           // Email confirmation is enabled; wait to show the celebration until
           // the user returns and signs in with the confirmed account.
+          stopFailureVideo();
           setStatus({ type: 'success', text: SIGNUP_CHECK_EMAIL_TEXT });
           setMode('signin');
           setPassword('');
@@ -273,6 +314,7 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
       setShowPassword(false);
       setAvatarFile(null);
       setMode('signin');
+      stopFailureVideo();
       onSuccess?.();
       playSound('success', { closeWhenFinished: true });
     } catch (err) {
@@ -467,18 +509,16 @@ export default function SignIn({ isOpen, onClose, onSuccess, onSuccessSoundChang
             </p>
           )}
 
-          {showFailureVideo && (
-            <video
-              className="signin-failure-video"
-              src="/sounds/Who the F___ Are You - Trim.mp4"
-              autoPlay
-              playsInline
-              onPlay={playFailureSound}
-              onPause={() => failureAudioRef.current?.pause()}
-              onEnded={stopFailureSound}
-              onError={stopFailureSound}
-            />
-          )}
+          <video
+            ref={failureVideoRef}
+            className={`signin-failure-video${showFailureVideo ? '' : ' signin-failure-video--preparing'}`}
+            src="/sounds/Who the F___ Are You - Trim.mp4"
+            playsInline
+            aria-hidden={!showFailureVideo}
+            onPause={() => failureAudioRef.current?.pause()}
+            onEnded={stopFailureSound}
+            onError={stopFailureSound}
+          />
 
           {/not confirmed/i.test(status.text) && (
             <button type="button" className="mode-switch-btn" onClick={handleResendConfirmation}>
