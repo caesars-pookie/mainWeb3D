@@ -1,9 +1,6 @@
 /* ==========================================================
-   SIGN-IN  -  torn paper pixel style, follows your 6 themes
-   Replace your whole SignIn.css with this file.
-
-   Themes: blue, light-blue, crimson, gold, jade, secret
-   The theme comes from  data-signin-theme  (set in ChatOverlay.jsx)
+   SIGN-IN  -  torn paper pixel style, single "jaws" theme
+   The theme comes from  data-signin-theme  (set in ChatOverlay.jsx and PasswordRecovery.jsx)
 ========================================================== */
 
 
@@ -22,107 +19,19 @@
    btn    = light buttons (like ANIME UPDATES / TEST YOUR LUCK)
 ---------------------------------------------------------- */
 
-/* BLUE (also the fallback) */
-:root,
-[data-signin-theme="blue"],
-html[data-theme="blue"],
-body[data-theme="blue"] {
-  --si-panel:       #0d2036;
-  --si-panel-edge:  #1c4a78;
-  --si-text:        #eaf4ff;
-  --si-muted:       #8fb4d8;
-  --si-accent:      #4aa8ff;
-  --si-btn:         #9fd4ff;
-  --si-btn-ink:     #0b1f33;
-  --si-btn-edge:    #3b7fb8;
-  --si-field:       #081626;
-  --si-field-line:  #245585;
-  --si-overlay:     rgba(2, 8, 22, 0.84);
-}
-
-/* LIGHT-BLUE (the purple cyberpunk one) */
-[data-signin-theme="light-blue"],
-html[data-theme="light-blue"],
-body[data-theme="light-blue"] {
-  --si-panel:       #241e3a;
-  --si-panel-edge:  #46388a;
-  --si-text:        #f2eeff;
-  --si-muted:       #a99fd0;
-  --si-accent:      #a98bff;
-  --si-btn:         #8f6ee8;
-  --si-btn-ink:     #140e28;
-  --si-btn-edge:    #5a37b8;
-  --si-field:       #171229;
-  --si-field-line:  #46387f;
-  --si-overlay:     rgba(8, 4, 28, 0.84);
-}
-
-/* CRIMSON */
-[data-signin-theme="crimson"],
-html[data-theme="crimson"],
-body[data-theme="crimson"] {
-  --si-panel:       #2a1118;
-  --si-panel-edge:  #7a2433;
-  --si-text:        #f8e8e4;
-  --si-muted:       #c9a3a8;
-  --si-accent:      #ff7a85;
-  --si-btn:         #ece1cb;
-  --si-btn-ink:     #2a0e14;
-  --si-btn-edge:    #b8a583;
-  --si-field:       #1b0b10;
-  --si-field-line:  #5a2a33;
-  --si-overlay:     rgba(12, 0, 4, 0.85);
-}
-
-/* GOLD */
-[data-signin-theme="gold"],
-html[data-theme="gold"],
-body[data-theme="gold"] {
-  --si-panel:       #2b2110;
-  --si-panel-edge:  #7a5c18;
-  --si-text:        #fbf1d9;
-  --si-muted:       #c9b27a;
-  --si-accent:      #f0c050;
-  --si-btn:         #e8c872;
-  --si-btn-ink:     #2a1d05;
-  --si-btn-edge:    #a07a1c;
-  --si-field:       #1c1508;
-  --si-field-line:  #5f4a1a;
-  --si-overlay:     rgba(12, 8, 0, 0.85);
-}
-
-/* JADE */
-[data-signin-theme="jade"],
-html[data-theme="jade"],
-body[data-theme="jade"] {
-  --si-panel:       #0f2a22;
-  --si-panel-edge:  #1f7a5a;
-  --si-text:        #e6fbf1;
-  --si-muted:       #8fc9b0;
-  --si-accent:      #4fe0a8;
-  --si-btn:         #8ee6c0;
-  --si-btn-ink:     #072019;
-  --si-btn-edge:    #2f9a72;
-  --si-field:       #0a1c16;
-  --si-field-line:  #1f5f48;
-  --si-overlay:     rgba(0, 10, 6, 0.85);
-}
-
-/* SECRET */
-[data-signin-theme="secret"],
-html[data-theme="secret"],
-body[data-theme="secret"] {
-  --si-panel:       #232327;
-  --si-panel-edge:  #55555e;
-  --si-text:        #efeff2;
-  --si-muted:       #a0a0aa;
-  --si-accent:      #d0d0dc;
-  --si-btn:         #c8c8d4;
-  --si-btn-ink:     #18181c;
-  --si-btn-edge:    #7a7a86;
-  --si-field:       #19191c;
-  --si-field-line:  #4a4a52;
-  --si-overlay:     rgba(4, 4, 8, 0.86);
+/* JAWS (the only theme, also the fallback) */
+:root {
+  --si-panel:       #1b0c10;
+  --si-panel-edge:  #7d1a2a;
+  --si-text:        #fbf7f8;
+  --si-muted:       #c9a9af;
+  --si-accent:      #ff4d61;
+  --si-btn:         #b01229;
+  --si-btn-ink:     #ffffff;
+  --si-btn-edge:    #ffffff;
+  --si-field:       #100709;
+  --si-field-line:  #5a2430;
+  --si-overlay:     rgba(10, 2, 4, 0.86);
 }
 
 
@@ -746,13 +655,6 @@ body[data-theme="secret"] {
 .overlay-signin-btn::before {
   content: "\25C7";   /* ◇ */
   font-size: 0.9em;
-}
-
-/* use this class if you put the button inside your header instead */
-.overlay-signin-btn--inline {
-  position: relative;
-  top: auto;
-  right: auto;
 }
 
 .overlay-signin-btn:hover {

@@ -1,0 +1,217 @@
+/* Ellen Joe theme: dark, crimson, white + bite marks.
+   Only touches the "jaws" theme. Delete this file and its import in App.jsx to undo. */
+
+.app-shell[data-theme="jaws"] {
+  --ink: #fbf7f8;
+  --muted: #d8cbce;
+  --dim: #ab979c;
+  --page: #0e080a;
+  --panel: #232327;
+  --panel-soft: #3b3b42;
+  --line: #6b6b74;
+  --coral: #ff4d61;
+  --coral-dark: #b01229;
+  --cream: #ffffff;
+  --blue: #f6eff0;       /* big buttons: white */
+  --blue-dark: #c2182f;  /* their bottom edge: red */
+  --blue-soft: #2a0e15;
+  --orbit-edge: #c2182f;
+  --orbit-fill: #12090c;
+  --orbit-accent: #ffffff;
+  --orbit-glow: rgba(255, 77, 97, 0.3);
+
+  /* Ellen Joe pictures, used below */
+  --ellen-chibi: url('/hang/cutie.png');
+  --ellen-face: url('/hang/nomnom.png');
+  --ellen-mad: url('/hang/disgusted-ellen.png');
+}
+
+/* crimson, two grey slashes, thin diamond lattice */
+.app-shell[data-theme="jaws"] .theme-bg {
+  background:
+    repeating-linear-gradient(45deg, transparent 0 2.4rem, rgba(0, 0, 0, 0.12) 2.4rem 2.5rem),
+    repeating-linear-gradient(-45deg, transparent 0 2.4rem, rgba(0, 0, 0, 0.12) 2.4rem 2.5rem),
+    linear-gradient(135deg, transparent 12%, #6f6f77 12% 20%, transparent 20% 78%, #6f6f77 78% 86%, transparent 86%),
+    #b30f45;
+}
+
+/* sign-in button and box */
+[data-signin-theme="jaws"] {
+  --si-panel: #1b0c10;
+  --si-panel-edge: #7d1a2a;
+  --si-text: #fbf7f8;
+  --si-muted: #c9a9af;
+  --si-accent: #ff4d61;
+  --si-btn: #b01229;
+  --si-btn-ink: #ffffff;
+  --si-btn-edge: #ffffff;
+  --si-field: #100709;
+  --si-field-line: #5a2430;
+  --si-overlay: rgba(10, 2, 4, 0.86);
+}
+
+/* main page game cards: red and white glass */
+.app-shell[data-theme="jaws"] .shard-cell:nth-child(n) { --shard-a: #d81e38; --shard-b: #ffffff; }
+.app-shell[data-theme="jaws"] .shard-card { --glass-dark: rgba(22, 8, 12, 0.95); }
+.app-shell[data-theme="jaws"] .shard-image { background: #170a0e; }
+
+/* big buttons: red with a white edge */
+.app-shell[data-theme="jaws"] .three-d-link:not(.locked),
+.app-shell[data-theme="jaws"] .project-link {
+  color: #fff;
+  background: var(--coral-dark);
+  box-shadow: inset 0 -0.45rem 0 #fff;
+}
+.app-shell[data-theme="jaws"] .three-d-link:not(.locked):hover,
+.app-shell[data-theme="jaws"] .project-link:hover,
+.app-shell[data-theme="jaws"] .project-link:focus-visible { background: #d81e38; }
+
+/* Ellen Joe peeking in the gap at the right, between the two intro boxes */
+.app-shell[data-theme="jaws"] .ellen-peek {
+  display: block;
+  width: auto;
+  height: 3.6rem;
+  margin: -3.625rem 0.75rem 0 auto;
+  pointer-events: none;
+}
+
+/* Ellen Joe pictures here and there */
+.app-shell[data-theme="jaws"] .main-page-content::after,
+.app-shell[data-theme="jaws"] .site-header::after,
+.app-shell[data-theme="jaws"] .main-feature-links::after {
+  content: '';
+  display: block;
+  width: 3rem;
+  height: 3rem;
+  background: var(--ellen-chibi) center / contain no-repeat;
+  pointer-events: none;
+}
+
+/* one sits at the bottom left of the page slab (scrolls with the page, behind content) */
+.app-shell[data-theme="jaws"] .main-page-content {
+  padding-bottom: 7rem;
+}
+.app-shell[data-theme="jaws"] .main-page-content::after {
+  position: absolute;
+  left: 12%;
+  bottom: 0.75rem;
+  z-index: -1;
+  width: 6rem;
+  height: 6rem;
+}
+
+.app-shell[data-theme="jaws"] .site-header {
+  padding: 3rem 0;
+}
+.app-shell[data-theme="jaws"] .site-header::after {
+  position: absolute;
+  right: 8rem;
+  top: 0;
+  width: 6rem;
+  height: 6rem;
+  background: var(--ellen-face) center / contain no-repeat;
+}
+
+.app-shell[data-theme="jaws"] .main-feature-links::after {
+  position: absolute;
+  right: 0.5rem;
+  top: -7.4rem;
+  width: 8.5rem;
+  height: 7rem;
+  background: var(--ellen-mad) center / contain no-repeat;
+}
+
+/* ---- crimson "art showcase" style (from the owner's second reference) ---- */
+
+/* dark slab behind the page, slightly transparent so the crimson pattern shows through */
+.app-shell[data-theme="jaws"] .main-page-content::before {
+  background: rgba(30, 30, 34, 0.72);
+  box-shadow: inset 0 -0.6rem 0 #7d0b2b;
+}
+
+/* solid text boxes with a thick red bottom edge */
+.app-shell[data-theme="jaws"] .main-page-content .page-intro,
+.app-shell[data-theme="jaws"] .about-page[open] {
+  border: 0;
+  background: #2c1219;
+  box-shadow: inset 0 -0.45rem 0 var(--coral-dark);
+}
+
+/* ELLEN JOE strip along the bottom */
+.app-shell[data-theme="jaws"]::before {
+  content: '';
+  position: fixed;
+  inset: auto 0 0;
+  height: 2rem;
+  z-index: 4;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='32'%3E%3Ctext x='10' y='23' font-family='Bahnschrift,Arial' font-size='20' letter-spacing='3' fill='white'%3EJOE ELLEN%3C/text%3E%3Ctext x='170' y='23' font-family='Bahnschrift,Arial' font-size='20' letter-spacing='3' fill='none' stroke='white' stroke-width='.7'%3EJOE ELLEN%3C/text%3E%3C/svg%3E") repeat-x, rgba(30, 30, 34, 0.8);
+}
+
+/* warning sign on the button row */
+.app-shell[data-theme="jaws"] .main-feature-links::before {
+  content: '';
+  position: absolute;
+  left: -0.8rem;
+  top: -1.6rem;
+  z-index: 3;
+  width: 2.6rem;
+  height: 2.4rem;
+  transform: rotate(-10deg);
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 40'%3E%3Cpath d='M22 3L42 37H2Z' fill='%23ffb347' stroke='%23fff' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M22 14v11M22 30v2' stroke='%231e1e22' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* buttons keep their old torn shape, each with its own shark bite */
+.app-shell[data-theme="jaws"] .project-link,
+.app-shell[data-theme="jaws"] .dice-toggle { position: relative; }
+.app-shell[data-theme="jaws"] .three-d-link::after,
+.app-shell[data-theme="jaws"] .project-link::after,
+.app-shell[data-theme="jaws"] .dice-toggle::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 27%;
+  width: 4.5rem;
+  height: 1.75rem;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 28'%3E%3Cpath d='M0 0H72L65 4L64 11L56 11L54 19L45 18L41 27L34 20L26 25L22 16L13 17L11 9L4 8Z' fill='%231e1e22'/%3E%3C/svg%3E") center top / 100% 100% no-repeat;
+}
+.app-shell[data-theme="jaws"] .project-link--secondary::after { left: auto; right: 9%; transform: scaleX(-1) rotate(3deg); }
+.app-shell[data-theme="jaws"] .anime-updates-link::after { left: auto; right: 24%; transform: scaleX(-1) rotate(-4deg); }
+.app-shell[data-theme="jaws"] .project-link:not(.project-link--secondary)::after { left: 44%; transform: rotate(3deg); }
+.app-shell[data-theme="jaws"] .dice-toggle::after { left: auto; right: 34%; width: 5.25rem; height: 1.9rem; transform: rotate(2deg); }
+
+/* game cards: glass shards, each with a shark bite (teeth are part of the shape) */
+.app-shell[data-theme="jaws"] .shard-cell:nth-child(1) {
+  --shard-shape: polygon(8% 18%, 48% 4%, 66% 2%, 68% 14%, 75% 10%, 76% 22%, 85% 19%, 84% 30%, 96% 28%, 92% 44%, 100% 52%, 84% 84%, 60% 100%, 22% 94%, 0% 72%, 6% 44%);
+}
+.app-shell[data-theme="jaws"] .shard-cell:nth-child(2) {
+  --shard-shape: polygon(30% 4%, 90% 0%, 100% 22%, 86% 26%, 90% 35%, 79% 40%, 86% 49%, 77% 56%, 90% 62%, 96% 72%, 72% 94%, 46% 100%, 10% 90%, 0% 62%, 12% 46%, 6% 24%);
+}
+.app-shell[data-theme="jaws"] .shard-cell:nth-child(3) {
+  --shard-shape: polygon(36% 4%, 74% 0%, 100% 16%, 94% 44%, 100% 66%, 84% 98%, 42% 92%, 12% 100%, 0% 76%, 8% 54%, 2% 36%, 15% 34%, 14% 24%, 24% 25%, 25% 14%, 35% 16%);
+}
+
+/* red tint on the glass */
+.app-shell[data-theme="jaws"] .shard-back { opacity: 0.85; }
+.app-shell[data-theme="jaws"] .shard-image img { filter: saturate(0.9) contrast(1.05); }
+
+/* light sweeps across the glass on hover */
+.app-shell[data-theme="jaws"] .shard-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.55) 50%, transparent 60%);
+  transform: translateX(-110%);
+}
+.app-shell[data-theme="jaws"] .shard-card:hover .shard-frame::after,
+.app-shell[data-theme="jaws"] .shard-card:focus-visible .shard-frame::after {
+  transform: translateX(110%);
+  transition: transform 700ms ease;
+}
+
+/* keep text clear of the torn edges */
+.app-shell[data-theme="jaws"] .shard-info { padding-inline: 2.3rem 1.8rem; }
+
