@@ -16,7 +16,8 @@ Vault note: `C:\z-Vault\mainWeb3D\Glitch Effect.md`.
   (the route transition has a transform, which breaks `position: fixed`).
 - Triggers: zustand unlock flip (false -> true) and the window event `command-fx`
   (`detail = { title, subtitle, command?, hue? }`). Console test: `window.dispatchEvent(new Event('preview-unlock-3d'))`.
-- Colour: explicit `hue`, else a hash of `command`, else default cyan/magenta. Denied = `hue: 0` (red).
+- Colour: explicit `hue`, else a hash of `command` kept in the 45..155 safe range (so valid commands never
+  show red), else default cyan/magenta. Denied / nonexistent commands = `hue: 0` (red).
   Colours are the CSS vars `--cyan`, `--magenta`, `--yellow` on `.unlock3d`; glow uses `color-mix()` on `--cyan`.
 - Every chat command branch in `ChatWindow.jsx` calls `commandFx()`. A new command needs its own call.
 - Keep `OVERLAY_MS` (jsx) equal to the 2.8s in the CSS, and `BUTTON_MS` equal to 3.6s (jsx + CSS + App.css).

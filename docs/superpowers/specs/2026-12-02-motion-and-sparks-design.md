@@ -14,7 +14,7 @@ The site feels static. The owner wants cool animations when moving between pages
 ## Non-goals
 - No new dependency, no canvas, no animation library.
 - No change to card shapes (`--shard-shape`, `--back-shape`, torn info bar in `gameShards.css`).
-- No change to theme background crossfade (`ThemeBackground`).
+- No change to the site background (`.theme-bg`).
 
 ## Anti-goals
 - Must not lag weak PCs (owner jokes about this on the site). Animate only `transform` and `opacity`.

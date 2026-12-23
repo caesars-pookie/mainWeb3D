@@ -16,7 +16,7 @@
 
 - No new dependency, no canvas, no animation library.
 - Animate only `transform` and `opacity`.
-- Do not change card shapes (`--shard-shape`, `--back-shape`, torn info bar) or the `ThemeBackground` crossfade.
+- Do not change card shapes (`--shard-shape`, `--back-shape`, torn info bar) or the site background (`.theme-bg`).
 - Sparks and any overlay use `pointer-events: none`; card click and hover must keep working.
 - Everything respects `@media (prefers-reduced-motion: reduce)`.
 - Old diamonds (`.shard-bits` and its 4 `<i />`) are removed.
@@ -29,7 +29,7 @@
 2. Browser without `IntersectionObserver` or without View Transitions: content stays visible, no console error.
 3. Cards remain clickable, hoverable and keyboard-focusable (focus ring still shows) with sparks present.
 4. Phone width (max 43.75rem): single column keeps its stagger and no horizontal scrollbar from sparks.
-5. Fast route changes or back/forward during a transition, and theme switch mid-transition: no stuck blank page, no double flash.
+5. Fast route changes or back/forward during a transition: no stuck blank page, no double flash.
 
 ---
 

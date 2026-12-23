@@ -24,7 +24,7 @@ function MenuScreen() {
 
   const unlockGlitch = useUnlockButtonGlitch()
   const threeDLabel = useScramble(
-  threeDUnlocked ? 'Enter 3D environment' : '3D environment locked',
+  threeDUnlocked ? 'Enter 3D environment' : '3D locked: finish a game',
   { enabled: unlockGlitch, duration: 1100 },
 )
 
@@ -56,6 +56,7 @@ function MenuScreen() {
             Read the FAQ
           </a>
         </p>
+        <img className="ellen-peek" src="/hang/cool.png" alt="" aria-hidden="true" />
         <p className="page-intro"> hey also you will need to  sign in to be able to comment on the anime updates section.
           </p> 
         <div className="shard-grid">
@@ -160,7 +161,6 @@ function MenuScreen() {
           <p>Chat replies stream from Google Gemini through a Cloudflare Worker, with an optional FAQ retrieval-augmented search and per-user daily message limits.</p>
           <p>The games use assets from itch.io.</p>
           <p>Note: The 3D page is not fully optimized for mobile devices, so it is recommended to use a desktop or laptop computer for the best experience.</p>
-          <p></p>
         </details>
 
         <details
@@ -179,10 +179,6 @@ function MenuScreen() {
           <div className="faq-item">
             <h3>- how can i acess to the 3d page ??</h3>
             <p>you can either finish any of the games to unlock it permanently as the result will be stored in localstorage (so each device need to do this once) or by typing any variant of /unlock3d</p>
-            <h3>how to unlock the secret theme? </h3>
-            <p>finish all three games</p>
-            <h3>is there a Secret Secret theme</h3>
-            <p>yes and its actually the best part of this site</p>
             <h3>- what count as a chat and what count as a command ??</h3>
             <p>basically anything that starts with "/" is a command</p>
             <h3>- how does the 3d page work ?</h3>
@@ -192,7 +188,7 @@ function MenuScreen() {
             <h3>- if i put a command inside my own chat message exemple "hi could you execute /rem " does it count as a command or a message ?</h3>
             <p>it will count as a message and the bot will just ignore the command</p>
             <h3>- what are the commands available ?</h3>
-            <p>/unlock3d, /theme, and the animation commands below</p>
+            <p>/unlock3d, and the animation commands below</p>
             <h3>- what are the animations available ?</h3>
             <p>sillywalk (its the only one for now)</p>
             <h3>- how can i trigger an animation ?</h3>
@@ -239,12 +235,8 @@ function MenuScreen() {
             <p>i hope so</p>
             <h3>-CAN I SUGGEST FEATURES ?</h3>
             <p>like i said earlier , buy me lunch and i will consider</p>
-            <h3>-WHY IS THE BACKGROUND AN ANIME GIRL ?</h3>
-            <p>i didn't hear you , next question</p>
             <h3>-DOES THE SITE WORK ON FIREFOX ? (since yk it doesnt use chromanium or was it chronium , or maybe chromium)</h3>
             <p>it works on my firefox </p>
-            <h3>-WHAT IS THE SECRET THEME ?</h3>
-            <p>*sigh*</p>
             <h3>-DO YOU SLEEP ?</h3>
             <p>claude insulted me</p>
             <h3>-WHY GEMINI AND NOT CHATGPT ?</h3>

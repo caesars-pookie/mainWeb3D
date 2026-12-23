@@ -6,8 +6,8 @@ import { useSceneStore } from '../../store/sceneStore'
 
 function ModelViewer({ model }) {
   const canvasRef = useRef(null)
-  const autoRotateRef = useRef(true)
-  const [autoRotate, setAutoRotate] = useState(true)
+  const autoRotateRef = useRef(false)
+  const [autoRotate, setAutoRotate] = useState(false)
   const [status, setStatus] = useState('loading')
   const [loadProgress, setLoadProgress] = useState(0)
 

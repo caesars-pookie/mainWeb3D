@@ -65,8 +65,8 @@ Local dev: Vite :5173 proxies /api to `wrangler dev` :3001 (reads secret/.env)
 ```
 
 - **Shell:** `src/App.jsx` plays an intro, wraps the app in `AuthProvider`, lazy-loads route pages and mounts global
-  overlays (chat, sign-in, theme, glitch effect). Unknown routes show the main page. `/watch` is outside the shell
-  on purpose (no auth, chat or theme) and `src` must stay a same-origin absolute path.
+  overlays (chat, sign-in, glitch effect). Unknown routes show the main page. `/watch` is outside the shell
+  on purpose (no auth or chat) and `src` must stay a same-origin absolute path.
 - **Auth:** email + password and 4 OAuth buttons (Google, GitHub, Facebook, Discord) in `SignIn.jsx`; password reset in
   `PasswordRecovery.jsx`. Sign-up, sign-in, resend and reset send a Cloudflare **Turnstile** token (`shared/TurnstileWidget.tsx`)
   when `VITE_TURNSTILE_SITE_KEY` is set. Supabase checks it on the server once its CAPTCHA switch is on. New passwords need 8+ characters.
@@ -77,7 +77,7 @@ Local dev: Vite :5173 proxies /api to `wrangler dev` :3001 (reads secret/.env)
 - **Chat:** `ChatWindow.jsx` -> `lib/gemini.ts` -> `POST /api/chat` -> `worker/index.js` (token shape + Supabase login check, IP flood
   guard, burst limit, daily limit RPC, FAQ RAG, streamed NDJSON `token`/`done`/`error`). Normal messages are stored in
   `chat_messages`; slash commands are not.
-- **Chat commands:** a message that STARTS with `/word` (same rule in browser and Worker). `/theme`, `/unlock3d`,
+- **Chat commands:** a message that STARTS with `/word` (same rule in browser and Worker). `/unlock3d`,
   `/0`..`/95` (display only, spoofable), and the animation names. Every command branch calls `commandFx()`.
 - **3D:** catalog in `modelData.js`, GLB files in `public/models/`, `ModelViewer.jsx` loads one GLB per model and plays the
   animation clips stored inside it. Chat commands reach it through `sceneStore`. Pipeline and Blender export:

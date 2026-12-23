@@ -34,7 +34,7 @@ function ChatHanger({ isOpen, src }: { isOpen: boolean; src: string }) {
     }
 
     place()
-    const observer = new ResizeObserver(place) // the window opens, the theme hint appears, the screen changes...
+    const observer = new ResizeObserver(place) // the window opens, the screen changes...
     observer.observe(overlay)
     observer.observe(target)
     observer.observe(img)
