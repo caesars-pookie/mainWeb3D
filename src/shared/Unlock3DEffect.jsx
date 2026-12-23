@@ -12,7 +12,8 @@ import './unlock3DEffect.css'
 //     window.dispatchEvent(new Event('preview-unlock-3d'))
 //     window.dispatchEvent(new CustomEvent('command-fx', { detail: { title: 'HELLO', subtitle: 'TEST', command: '/wave' } }))
 //   detail = { title, subtitle, command?, hue? }. hue (0-359) picks the colours; without it the hue comes from the
-//   command text (every command gets its own colour); with neither, you get the default cyan/magenta. hue 0 = red.
+//   command text (every command gets its own colour, kept out of the red range); with neither, you get the default
+//   cyan/magenta. hue 0 = red, used only for denied / nonexistent commands.
 // It renders into document.body (a portal) because the page transition has a transform, and position: fixed
 // inside a transformed parent would not cover the screen.
 
@@ -24,10 +25,13 @@ const UNLOCK_FX = { title: 'ACCESS GRANTED', subtitle: '3D ENVIRONMENT UNLOCKED'
 const GLYPHS = '#%&@$0123456789<>/|'
 
 // every command text maps to the same hue every time
+// 45..155 keeps the base hue, +60 and +150 palette colours away from red (330..30)
+const SAFE_HUE_START = 45
+const SAFE_HUE_SPAN = 111
 function hueOf(text) {
   let hash = 0
   for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) % 360
-  return hash
+  return SAFE_HUE_START + (hash % SAFE_HUE_SPAN)
 }
 
 // overrides the three neon colours of the overlay (undefined = keep the css defaults)

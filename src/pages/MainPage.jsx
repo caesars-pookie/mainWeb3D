@@ -24,7 +24,7 @@ function MenuScreen() {
 
   const unlockGlitch = useUnlockButtonGlitch()
   const threeDLabel = useScramble(
-  threeDUnlocked ? 'Enter 3D environment' : '3D environment locked',
+  threeDUnlocked ? 'Enter 3D environment' : '3D locked: finish a game',
   { enabled: unlockGlitch, duration: 1100 },
 )
 

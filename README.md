@@ -82,6 +82,8 @@ comment, and let database-verified admins delete any comment.
   - `/sillywalk` plays the model's `Silly Walk` clip. It needs 3D access unlocked and a
     `/3d/<model>` page open. The model has this one clip for now; add a name to
     `ANIMATION_NAMES` only when its clip really exists in the GLB.
+  - Any other `/word` command is rejected in the browser: the glitch overlay turns red and
+    says `NONEXISTENT COMMAND`; it is not sent to Gemini.
 
 Gemini tool calls for `playAnimation` are also supported. The frontend and
 Worker share `src/three/animations.ts` and `ANIMATION_NAMES`.

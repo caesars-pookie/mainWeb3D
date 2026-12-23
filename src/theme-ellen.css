@@ -31,8 +31,8 @@
   background:
     repeating-linear-gradient(45deg, transparent 0 2.4rem, rgba(0, 0, 0, 0.12) 2.4rem 2.5rem),
     repeating-linear-gradient(-45deg, transparent 0 2.4rem, rgba(0, 0, 0, 0.12) 2.4rem 2.5rem),
-    linear-gradient(135deg, transparent 12%, #6f6f77 12% 20%, transparent 20% 78%, #6f6f77 78% 86%, transparent 86%),
-    #b30f45;
+    linear-gradient(135deg, transparent 12%, rgba(120, 120, 130, 0.6) 12% 20%, transparent 20% 78%, rgba(120, 120, 130, 0.6) 78% 86%, transparent 86%),
+    #6e0c29;
 }
 
 /* sign-in button and box */
@@ -106,7 +106,8 @@
 .app-shell[data-theme="jaws"] .site-header::after {
   position: absolute;
   right: 8rem;
-  top: 0;
+  top: 0.7rem;
+  z-index: 3;
   width: 6rem;
   height: 6rem;
   background: var(--ellen-face) center / contain no-repeat;
@@ -137,17 +138,6 @@
   box-shadow: inset 0 -0.45rem 0 var(--coral-dark);
 }
 
-/* ELLEN JOE strip along the bottom */
-.app-shell[data-theme="jaws"]::before {
-  content: '';
-  position: fixed;
-  inset: auto 0 0;
-  height: 2rem;
-  z-index: 4;
-  pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='32'%3E%3Ctext x='10' y='23' font-family='Bahnschrift,Arial' font-size='20' letter-spacing='3' fill='white'%3EJOE ELLEN%3C/text%3E%3Ctext x='170' y='23' font-family='Bahnschrift,Arial' font-size='20' letter-spacing='3' fill='none' stroke='white' stroke-width='.7'%3EJOE ELLEN%3C/text%3E%3C/svg%3E") repeat-x, rgba(30, 30, 34, 0.8);
-}
-
 /* warning sign on the button row */
 .app-shell[data-theme="jaws"] .main-feature-links::before {
   content: '';
@@ -175,7 +165,7 @@
   width: 4.5rem;
   height: 1.75rem;
   pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 28'%3E%3Cpath d='M0 0H72L65 4L64 11L56 11L54 19L45 18L41 27L34 20L26 25L22 16L13 17L11 9L4 8Z' fill='%231e1e22'/%3E%3C/svg%3E") center top / 100% 100% no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 28'%3E%3Cpath d='M0 0H72L65 4L64 11L56 11L54 19L45 18L41 27L34 20L26 25L22 16L13 17L11 9L4 8Z' fill='%23140a0d'/%3E%3C/svg%3E") center top / 100% 100% no-repeat;
 }
 .app-shell[data-theme="jaws"] .project-link--secondary::after { left: auto; right: 9%; transform: scaleX(-1) rotate(3deg); }
 .app-shell[data-theme="jaws"] .anime-updates-link::after { left: auto; right: 24%; transform: scaleX(-1) rotate(-4deg); }
@@ -212,6 +202,202 @@
   transition: transform 700ms ease;
 }
 
-/* keep text clear of the torn edges */
-.app-shell[data-theme="jaws"] .shard-info { padding-inline: 2.3rem 1.8rem; }
+/* card text: no torn mask on the bar, it was eating the first letters */
+.app-shell[data-theme="jaws"] .shard-info {
+  padding-inline: 1.8rem 1.4rem;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* more air between the sleeping picture and the title */
+.app-shell[data-theme="jaws"] .title-with-hanger { margin-top: 5rem; }
+.app-shell[data-theme="jaws"] .hanger--sit { bottom: calc(100% - 0.75rem); }
+
+/* intro sentences: same font as the title */
+.app-shell[data-theme="jaws"] .main-page-content .page-intro {
+  font-family: var(--pixel);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* every word on every page uses the title's font */
+.app-shell[data-theme="jaws"] {
+  --mono: var(--pixel);
+  font-family: var(--pixel);
+}
+.app-shell[data-theme="jaws"] :is(p, li, h2, h3, small, code, a, button, input, textarea, summary) {
+  font-family: var(--pixel);
+}
+/* big buttons keep their own chunky font */
+.app-shell[data-theme="jaws"] :is(.three-d-link, .project-link, .dice-toggle, .dice-roll, .dice-box) {
+  font-family: var(--display);
+}
+
+/* ---- layout pass: one calm surface, clear sections, one main action ---- */
+
+/* solid dark page with the old torn edges */
+.app-shell[data-theme="jaws"] .main-page-content::before {
+  background: #140a0d;
+  border-top: 0.4rem solid #d81e38;
+  box-shadow: none;
+}
+
+/* section headings */
+.app-shell[data-theme="jaws"] .shard-grid,
+.app-shell[data-theme="jaws"] .main-feature-links { position: relative; margin-top: 5.5rem; }
+.app-shell[data-theme="jaws"] .shard-grid::before,
+.app-shell[data-theme="jaws"] .main-feature-links::before {
+  content: 'Play a game';
+  position: absolute;
+  left: 50%;
+  top: -3.75rem;
+  width: max-content;
+  height: auto;
+  transform: translateX(-50%);
+  padding: 0 1.5rem 1rem;
+  color: #fff;
+  font: 1.25rem/1.2 var(--pixel);
+  text-transform: uppercase;
+  text-shadow: 0.15rem 0.15rem 0 #b01229;
+  /* row of red shark teeth under the words */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M0 0H14L7 9Z' fill='%23d81e38'/%3E%3C/svg%3E") center bottom / 0.875rem 0.56rem repeat-x;
+}
+.app-shell[data-theme="jaws"] .shard-grid::before { top: -2rem; }
+.app-shell[data-theme="jaws"] .main-feature-links::before { content: 'Explore'; }
+
+/* readable text on the game cards */
+.app-shell[data-theme="jaws"] .shard-desc {
+  color: #f1e6e8;
+  font: 0.75rem/1.5 var(--pixel);
+}
+.app-shell[data-theme="jaws"] .shard-status { font-size: 0.7rem; }
+
+/* Anime Updates stays solid red (main action); the other buttons step back */
+.app-shell[data-theme="jaws"] .project-link,
+.app-shell[data-theme="jaws"] .dice-toggle {
+  color: #fff;
+  background: #35141c;
+  box-shadow: inset 0 -0.3rem 0 #d81e38;
+}
+.app-shell[data-theme="jaws"] .project-link:hover,
+.app-shell[data-theme="jaws"] .project-link:focus-visible,
+.app-shell[data-theme="jaws"] .dice-toggle:hover { background: #5a1a27; }
+.app-shell[data-theme="jaws"] .three-d-link.locked { color: #b9a6aa; background: #221519; box-shadow: none; }
+.app-shell[data-theme="jaws"] :is(.three-d-link, .project-link, .dice-toggle, .shard-card, summary):focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+/* About / FAQ / Technical: the old slanted tabs, all one width, with +/- */
+.app-shell[data-theme="jaws"] .main-page-content .about-page { margin-block: 0.75rem; }
+.app-shell[data-theme="jaws"] .main-page-content .about-page > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: min(100%, 24rem);
+  box-sizing: border-box;
+  padding: 0.85rem 1.75rem 0.85rem 1.5rem;
+  color: #fff;
+  background: #8a0f22;
+  box-shadow: inset 0 -0.25rem 0 #ff4d61;
+  clip-path: polygon(0.8rem 0, 100% 0, calc(100% - 0.8rem) 100%, 0 100%);
+  -webkit-mask-image: none;
+  mask-image: none;
+  cursor: pointer;
+}
+.app-shell[data-theme="jaws"] .about-page > summary::after { content: '+'; font-size: 1.4rem; }
+.app-shell[data-theme="jaws"] .about-page[open] > summary::after { content: '\2212'; }
+.app-shell[data-theme="jaws"] .main-page-content .about-page > summary:hover { background: #b01229; }
+
+/* comments: torn edges like before, text kept clear of the teeth */
+.app-shell[data-theme="jaws"] .main-page-content .comments {
+  padding-inline: 3rem;
+}
+
+/* ---- dice box: springy slide, dice pop in, diamonds spin ----
+   !important on the timings so it still moves with Windows "reduce motion" on, like the card hover. */
+.app-shell[data-theme="jaws"] .dice-panel {
+  transition: grid-template-rows 550ms cubic-bezier(0.34, 1.3, 0.64, 1) !important;
+}
+.app-shell[data-theme="jaws"] .dice-card-wrap {
+  opacity: 0;
+  transform: translateY(-2rem) scale(0.96);
+  transition: opacity 350ms ease, transform 550ms cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+.app-shell[data-theme="jaws"] .dice-panel.is-open .dice-card-wrap { opacity: 1; transform: none; }
+
+.app-shell[data-theme="jaws"] .dice-panel.is-open .die-slot {
+  animation: die-pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+}
+.app-shell[data-theme="jaws"] .dice-panel.is-open .die-slot-2 { animation-delay: 80ms !important; }
+.app-shell[data-theme="jaws"] .dice-panel.is-open .die-slot-3 { animation-delay: 160ms !important; }
+.app-shell[data-theme="jaws"] .dice-panel.is-open .die-slot-4 { animation-delay: 240ms !important; }
+.app-shell[data-theme="jaws"] .dice-panel.is-open .die-slot-5 { animation-delay: 320ms !important; }
+
+/* diamonds: white, gently pulsing; spin and fill when the box opens */
+.app-shell[data-theme="jaws"] .dice-diamond {
+  border-color: #fff;
+  transition: transform 600ms cubic-bezier(0.34, 1.56, 0.64, 1), background 250ms ease !important;
+  animation: diamond-glow 1.8s ease-in-out infinite !important;
+}
+.app-shell[data-theme="jaws"] .dice-toggle:hover .dice-diamond { transform: rotate(135deg) scale(1.25); }
+.app-shell[data-theme="jaws"] .dice-toggle[aria-expanded="true"] .dice-diamond {
+  background: #ff4d61;
+  transform: rotate(405deg);
+}
+
+@keyframes die-pop {
+  from { opacity: 0; scale: 0.3; rotate: -90deg; }
+  to { opacity: 1; scale: 1; rotate: 0deg; }
+}
+@keyframes diamond-glow {
+  50% { box-shadow: 0 0 0.8rem 0.15rem #ff4d61; }
+}
+
+/* owner's picture at the left edge of the "fine tuned model" button */
+.app-shell[data-theme="jaws"] .project-links { position: relative; }
+.app-shell[data-theme="jaws"] .project-links::after {
+  content: '';
+  position: absolute;
+  left: -2.75rem;
+  top: 1.25rem;
+  z-index: 3;
+  width: 4.5rem;
+  height: 4.5rem;
+  background: url('/hang/ellenellen.png') center / contain no-repeat;
+  pointer-events: none;
+}
+
+/* ---- About / FAQ / Technical: springy open, + spins into - ---- */
+.app-shell[data-theme="jaws"] .about-page > summary::after {
+  display: inline-block;
+  transition: rotate 1300ms cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+.app-shell[data-theme="jaws"] .about-page[open] > summary::after { rotate: 180deg; }
+.app-shell[data-theme="jaws"] .about-page[open] > :not(summary) {
+  animation: drop-in 1400ms cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+}
+@keyframes drop-in {
+  from { opacity: 0; translate: 0 -1.25rem; }
+  to { opacity: 1; translate: 0 0; }
+}
+/* smooth height, open AND close (browsers without it just skip this) */
+.app-shell[data-theme="jaws"] .about-page { interpolate-size: allow-keywords; }
+.app-shell[data-theme="jaws"] .about-page::details-content {
+  height: 0;
+  overflow: clip;
+  transition: height 1200ms ease, content-visibility 1200ms allow-discrete !important;
+}
+.app-shell[data-theme="jaws"] .about-page[open]::details-content { height: auto; }
+
+/* ---- every page change: new page drops in with a bounce ----
+   "backwards" leaves no transform behind, so fixed things inside a page stay fixed. */
+.app-shell[data-theme="jaws"] .route-transition {
+  animation: page-in 1300ms cubic-bezier(0.34, 1.4, 0.64, 1) backwards !important;
+}
+@keyframes page-in {
+  from { opacity: 0; translate: 0 -2.5rem; scale: 0.97; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+
 
