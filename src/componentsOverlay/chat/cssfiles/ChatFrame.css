@@ -1,11 +1,11 @@
 /* ================================================================
    Neon sci-fi chat frame (purple -> cyan, cut corners, glow, little decorations).
    Lives next to the other chat css files; imported in ChatWindow.jsx.
-   Colours follow the active theme. To change the look, edit the variables just below.
+   Colours follow the site theme. To change the look, edit the variables just below.
    ================================================================ */
 
 .chat-overlay {
-  /* All colours come from the current theme, so the chat changes when the theme changes. */
+  /* All colours come from the site theme variables. */
   --neo-a: var(--coral);                                             /* outline + accents: left / top */
   --neo-b: var(--blue);                                              /* outline + accents: right / bottom */
   --neo-fill-1: color-mix(in srgb, var(--coral-dark) 80%, #05040c);  /* fill: top-left (deep) */
@@ -208,13 +208,3 @@
   clip-path: polygon(0.9rem 0, calc(100% - 0.9rem) 0, 100% 0.9rem, 100% calc(100% - 0.9rem), calc(100% - 0.9rem) 100%, 0.9rem 100%, 0 calc(100% - 0.9rem), 0 0.9rem);
 }
 .app-shell .chat-overlay .chat-launcher:hover { color: var(--neo-dark-text) !important; background: linear-gradient(135deg, var(--neo-a) 0%, var(--neo-b) 100%) !important; }
-
-/* violet + magenta theme: brighter frame so the text and the Send button stay readable */
-.app-shell[data-theme="light-blue"] .chat-overlay {
-  --neo-a: #ff7be0;
-  --neo-b: #b794ff;
-  --neo-fill-1: #3a0f66;
-  --neo-fill-2: #7a2fc0;
-  --neo-fill-3: #c04fd8;
-  --neo-glass: #1d0638;
-}

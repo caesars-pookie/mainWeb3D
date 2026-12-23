@@ -23,7 +23,7 @@ const HISTORY_LIMIT = 50
 // Plays the glitch overlay (Unlock3DEffect.jsx). Colours come from the command text, or pass hue (0 = red).
 const commandFx = (detail) => window.dispatchEvent(new CustomEvent('command-fx', { detail }))
 
-function ChatWindow({ onClose, onUnlockTheme, userId, onRequireSignIn }) {
+function ChatWindow({ onClose, userId, onRequireSignIn }) {
   const [messages, setMessages] = useState([GREETING])
   const [text, setText] = useState('')
   const [isSending, setIsSending] = useState(false)
@@ -126,13 +126,6 @@ function ChatWindow({ onClose, onUnlockTheme, userId, onRequireSignIn }) {
     // commands are not saved by the Worker, so they are not sent back to Gemini as history either
     setMessages((current) => [...current, { message: messageText, sender: 'user', id: userMessageId, local: isCommand }])
     setText('')
-
-    if (command === '/theme') {
-      onUnlockTheme()
-      commandFx({ title: 'ACCESS GRANTED', subtitle: 'SECRET THEME UNLOCKED', command })
-      setMessages((current) => [...current, localReply('Secret theme unlocked. Select it from the theme bar.', 'theme')])
-      return
-    }
 
     if (command === '/unlock3d') {
       unlockForSession()

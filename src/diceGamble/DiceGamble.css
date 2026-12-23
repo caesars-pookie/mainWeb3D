@@ -158,15 +158,3 @@
   -webkit-mask-repeat: var(--torn-repeat);
   mask-repeat: var(--torn-repeat);
 }
-
-/* ---------- video that plays after a roll ---------- */
-.video-overlay { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #000; }
-.video-overlay-player { width: 100%; height: 100%; object-fit: contain; }
-/* a forced video ignores the mouse, so it cannot be paused or skipped by clicking */
-.video-overlay-player:not([controls]) { pointer-events: none; }
-.video-overlay-close {
-  position: absolute; top: 1rem; right: 1rem;
-  padding: 0.75rem 1.25rem; border: 0; border-radius: 0;
-  background: var(--blue); color: var(--page);
-  font-family: var(--display); font-size: 0.75rem; text-transform: uppercase; cursor: pointer;
-}

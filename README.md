@@ -1,6 +1,6 @@
 # EllenBot Animated Link 3D
 
-A personal React/Vite website that combines a themed game hub, Supabase accounts,
+A personal React/Vite website that combines a game hub, Supabase accounts,
 comments and profiles, a Gemini-powered Ellen chat bot, an anime catalog, a
 dice gamble, and Three.js model viewers.
 
@@ -25,7 +25,7 @@ to give humans and coding agents enough context to make changes safely.
 - `src/App.jsx` is the application entry shell.
 - An intro video is shown before the rest of the app; it can be skipped.
 - The app wraps route content in `AuthProvider`, lazy-loads route pages, and
-  renders the global chat, theme picker, sign-in UI, random image overlay, and
+  renders the global chat, sign-in UI, random image overlay, and
   comment reactions outside the route content.
 - Unknown routes fall back to the main page.
 
@@ -78,7 +78,6 @@ comment, and let database-verified admins delete any comment.
   vector.
 - Commands are recognized only when the message STARTS with `/word` (the browser and the Worker use the same rule):
   - `/unlock3d` unlocks the 3D route for the current session.
-  - `/theme` unlocks the secret theme.
   - `/0` through `/95` dispatches a dice gamble result.
   - `/sillywalk` plays the model's `Silly Walk` clip. It needs 3D access unlocked and a
     `/3d/<model>` page open. The model has this one clip for now; add a name to
@@ -92,12 +91,11 @@ Worker share `src/three/animations.ts` and `ANIMATION_NAMES`.
 `src/store/progressionStore.ts` stores:
 
 - `completedGames` in `localStorage`
-- `secretThemeUnlocked` in `localStorage`
 - `sessionUnlocked` only for the lifetime of the tab session
 
-Finishing any game unlocks `/3d` permanently on that browser. Completing all
-three games unlocks the secret theme. `/unlock3d` grants only a session
-unlock. These are UX/progression controls, not account authorization.
+Finishing any game unlocks `/3d` permanently on that browser. `/unlock3d`
+grants only a session unlock. These are UX/progression controls, not account
+authorization.
 
 Game definitions live in `src/gamesData/gameDefinitions.ts`. Unity WebGL builds
 are expected at `public/unity/<game-id>/index.html`. The game iframe can mark a
@@ -194,7 +192,7 @@ src/
   lib/                     Auth, avatar, Gemini, and Supabase clients
   modsData/                Mod recommendation catalog
   pages/                   Route-level React components
-  shared/                  Reusable comments, theme, hanger, and errors
+  shared/                  Reusable comments, hanger, and errors
   store/                   Zustand persisted/session stores
   three/                   Shared 3D animation name definitions
   animeData/               AniList JSON loader and season grouping
@@ -204,7 +202,7 @@ worker/
 
 public/
   assets/                  UI and character images
-  backgrounds/             Theme backgrounds
+  hang/                    Ellen Joe theme images
   data/anime.json          Generated anime catalog
   dice_images/             Dice animation frames
   gamble/                  Gamble result media
@@ -441,7 +439,7 @@ auth state, mobile behavior, and local/production API path.
 
 - Keep React route components in `src/pages/`.
 - Put reusable overlays and UI under `src/componentsOverlay/`.
-- Put global comments, hangers, loading, and theme code under `src/shared/`.
+- Put global comments, hangers, and loading code under `src/shared/`.
 - Add route definitions in `src/App.jsx` and keep the wildcard fallback in mind.
 - Keep public asset URLs rooted at `/`, such as `/models/file.glb`.
 - Add a game to `src/gamesData/gameDefinitions.ts`; the Unity build folder must
