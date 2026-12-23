@@ -7,7 +7,7 @@ const MIN_PASSWORD_LENGTH = 8 // same rule as sign-up (raise the same minimum in
 
 // Opens after someone clicks the link in the "Forgot?" email: the link signs them in,
 // and this is where they choose a new password (without it they could never change it).
-export default function PasswordRecovery({ theme }) {
+export default function PasswordRecovery() {
   const { user } = useAuth()
   const [open, setOpen] = useState(startedInRecovery)
   const [password, setPassword] = useState('')
@@ -57,7 +57,7 @@ export default function PasswordRecovery({ theme }) {
   }
 
   return (
-    <div className="signin-theme-scope" data-signin-theme={theme}>
+    <div className="signin-theme-scope" data-signin-theme="jaws">
       <div className="signin-overlay" onClick={() => setOpen(false)}>
         <div
           className="signin-card"

@@ -38,21 +38,6 @@
   src: url('/fonts/silkscreen-700.woff2') format('woff2');
 }
 
-/* Registering the theme colours lets the browser animate them when the theme changes. */
-@property --ink { syntax: '<color>'; inherits: true; initial-value: #fff5f2; }
-@property --muted { syntax: '<color>'; inherits: true; initial-value: #ffd9d1; }
-@property --dim { syntax: '<color>'; inherits: true; initial-value: #ffb2b5; }
-@property --page { syntax: '<color>'; inherits: true; initial-value: #10090b; }
-@property --panel { syntax: '<color>'; inherits: true; initial-value: #1d0d11; }
-@property --panel-soft { syntax: '<color>'; inherits: true; initial-value: #321117; }
-@property --line { syntax: '<color>'; inherits: true; initial-value: #60232b; }
-@property --coral { syntax: '<color>'; inherits: true; initial-value: #ff8d93; }
-@property --coral-dark { syntax: '<color>'; inherits: true; initial-value: #d14053; }
-@property --cream { syntax: '<color>'; inherits: true; initial-value: #fff4f1; }
-@property --blue { syntax: '<color>'; inherits: true; initial-value: #9fe5ff; }
-@property --blue-dark { syntax: '<color>'; inherits: true; initial-value: #1a75b8; }
-@property --blue-soft { syntax: '<color>'; inherits: true; initial-value: #102b42; }
-
 :root {
   --ink: #fff5f2;
   --muted: #ffd9d1;
@@ -88,7 +73,7 @@ body {
   margin: 0;
   color: var(--ink);
   background: var(--page);
-  font-family: var(--sans);
+  font-family: var(--mono);
 }
 
 button, a { font: inherit; }
@@ -101,39 +86,15 @@ button { cursor: pointer; }
   overflow: hidden;
   color: var(--ink);
   background: var(--page);
-  transition: --ink 1900ms ease-in-out, --muted 1000ms ease-in-out, --dim 1000ms ease-in-out, --page 1000ms ease-in-out, --panel 1000ms ease-in-out, --panel-soft 1000ms ease-in-out, --line 1000ms ease-in-out, --coral 1000ms ease-in-out, --coral-dark 1000ms ease-in-out, --cream 1000ms ease-in-out, --blue 1000ms ease-in-out, --blue-dark 1000ms ease-in-out, --blue-soft 1000ms ease-in-out;
 }
 
-/* Theme backgrounds: every image is a stacked layer (see ThemeBackground.jsx).
-   The new theme fades in slowly ON TOP of the old one, so the page never dips or flashes. */
+/* Theme background: solid dark layer behind the page; the jaws theme paints it in theme-ellen.css. */
 .theme-bg {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   background: var(--page);
-}
-
-.theme-bg__layer {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity 1900ms ease-in-out; /* <- change this number to make it faster / slower */
-}
-
-.theme-bg__plain { background: var(--page); }
-
-.theme-bg__layer.is-prev { z-index: 1; opacity: 1; transition: none; }
-.theme-bg__layer.is-current { z-index: 2; opacity: 1; }
-
-@media (prefers-reduced-motion: reduce) {
-  .theme-bg__layer { transition-duration: 400ms; }
-  .app-shell { transition-duration: 400ms; }
 }
 
 .intro-screen {
@@ -202,8 +163,7 @@ button { cursor: pointer; }
   transition: transform 140ms ease;
 }
 
-.intro-skip:hover,
-.intro-skip:focus-visible {
+.intro-skip:hover, .intro-skip:focus-visible {
   opacity: 1;
   color: #fff;
   background: var(--coral-dark);
@@ -213,8 +173,7 @@ button { cursor: pointer; }
   outline: none;
 }
 
-.intro-skip:hover::after,
-.intro-skip:focus-visible::after {
+.intro-skip:hover::after, .intro-skip:focus-visible::after {
   transform: translateX(0.2rem);                        /* arrows nudge forward */
 }
 
@@ -268,16 +227,12 @@ button { cursor: pointer; }
   content: '';
 }
 
-.intro-skip:hover,
-.intro-skip:focus-visible,
-.intro-play:hover,
-.intro-play:focus-visible {
+.intro-skip:hover, .intro-skip:focus-visible, .intro-play:hover, .intro-play:focus-visible {
   border-color: var(--coral);
   color: var(--coral);
 }
 
-.intro-play:hover .intro-play-icon,
-.intro-play:focus-visible .intro-play-icon {
+.intro-play:hover .intro-play-icon, .intro-play:focus-visible .intro-play-icon {
   border-color: var(--coral);
   background: rgba(209, 64, 83, 0.72);
   transform: scale(1.08);
@@ -285,172 +240,9 @@ button { cursor: pointer; }
 
 .intro-play:focus-visible { outline: 0.125rem solid var(--coral); outline-offset: 0.35rem; }
 
-.app-shell[data-theme="blue"] {
-  --ink: #eff7ff;
-  --muted: #b8cee7;
-  --dim: #91afd0;
-  --page: #071426;
-  --panel: #0c1e34;
-  --panel-soft: #173657;
-  --line: #345e8c;
-  --coral: #66b2ff;
-  --coral-dark: #286cae;
-  --cream: #f5f9ff;
-  --blue: #9bd5ff;
-  --blue-dark: #28659b;
-  --blue-soft: #122b47;
-  --orbit-edge: #347bb9;
-  --orbit-fill: #09192c;
-  --orbit-accent: #a9dcff;
-  --orbit-glow: rgba(105, 177, 241, 0.25);
-}
-
-.app-shell[data-theme="ki"] {
-  --ink: #fffaf0;
-  --muted: #d7c7ae;
-  --dim: #b6a287;
-  --page: #1d1712;
-  --panel: #2b2119;
-  --panel-soft: #493524;
-  --line: #806344;
-  --coral: #e9a85d;
-  --coral-dark: #a9682d;
-  --cream: #fff1d2;
-  --blue: #9cc9e8;
-  --blue-dark: #4a7898;
-  --blue-soft: #263b4a;
-  --orbit-edge: #a87542;
-  --orbit-fill: #20170f;
-  --orbit-accent: #ffd18a;
-  --orbit-glow: rgba(233, 168, 93, 0.24);
-}
-
-
-
-
-
-.app-shell[data-theme="light-blue"] {
-  /* The violet theme: deep violet panels, light text, bright violet accents.
-     (Light text on dark panels, so every page stays readable on the dark storm picture.) */
-  --ink: #f3eeff;
-  --muted: #cdbff0;
-  --dim: #ad9ddb;
-  --page: #130c26;
-  --panel: #1b1234;
-  --panel-soft: #2c1f58;
-  --line: #5a47a6;
-  --coral: #b08cff;
-  --coral-dark: #6a3fd1;
-  --cream: #fbf8ff;
-  --blue: #c5adff;
-  --blue-dark: #5b3bb8;
-  --blue-soft: #281a52;
-  --orbit-edge: #8a6af0;
-  --orbit-fill: #150e2c;
-  --orbit-accent: #d4c2ff;
-  --orbit-glow: rgba(176, 140, 255, 0.3);
-}
-
-
-/* Violet theme: buttons use black text. (The locked 3D button keeps its own colours.) */
-.app-shell[data-theme="light-blue"] .three-d-link:not(.locked),
-.app-shell[data-theme="light-blue"] .project-link,
-.app-shell[data-theme="light-blue"] .dice-toggle,
-.app-shell[data-theme="light-blue"] .dice-roll {
-  color: #000;
-}
-.app-shell[data-theme="light-blue"] .dice-diamond { border-color: #000; }
-.app-shell[data-theme="light-blue"] .dice-toggle[aria-expanded="true"] .dice-diamond { background: #000; }
-
-/* Violet theme: the intro box now uses the normal dark style, like every other theme. */
-
-.app-shell .main-page-content h1,
-.app-shell .main-page-content h2,
-.app-shell .main-page-content h3 {
+.app-shell .main-page-content h1, .app-shell .main-page-content h2, .app-shell .main-page-content h3 {
   color: var(--cream);
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.62);
-}
-
-
-
-.app-shell[data-theme="gold"] {
-  --ink: #fff6e3;
-  --muted: #dec99e;
-  --dim: #c8ad73;
-  --page: #1a1207;
-  --panel: #24190b;
-  --panel-soft: #3d2b10;
-  --line: #8a6722;
-  --coral: #edbd4a;
-  --coral-dark: #a87516;
-  --cream: #fff1cc;
-  --blue: #f1cc72;
-  --blue-dark: #956617;
-  --blue-soft: #312511;
-  --orbit-edge: #9c701a;
-  --orbit-fill: #1d1508;
-  --orbit-accent: #f5cb65;
-  --orbit-glow: rgba(245, 203, 101, 0.28);
-}
-
-.app-shell[data-theme="jade"] {
-  --ink: #f3fff5;
-  --muted: #c2e7cb;
-  --dim: #a6d8b2;
-  --page: #09150d;
-  --panel: #112319;
-  --panel-soft: #1b3825;
-  --line: #416b4b;
-  --coral: #79e099;
-  --coral-dark: #2e8950;
-  --cream: #f0fff3;
-  --blue: #e9bf68;
-  --blue-dark: #86612a;
-  --blue-soft: #273021;
-  --orbit-edge: #218455;
-  --orbit-fill: #081710;
-  --orbit-accent: #67dda0;
-  --orbit-glow: rgba(103, 221, 160, 0.22);
-}
-
-.app-shell[data-theme="secret"] {
-  --ink: #f2f0ea;
-  --muted: #c3c0b8;
-  --dim: #a8a59d;
-  --page: #101012;
-  --panel: #19191c;
-  --panel-soft: #29292d;
-  --line: #5a595f;
-  --coral: #d1cfc7;
-  --coral-dark: #77767a;
-  --cream: #f7f5ef;
-  --blue: #bbb9b2;
-  --blue-dark: #66656a;
-  --blue-soft: #252529;
-  --orbit-edge: #85848a;
-  --orbit-fill: #17171a;
-  --orbit-accent: #f2f0ea;
-  --orbit-glow: rgba(213, 211, 203, 0.2);
-}
-
-.app-shell[data-theme="jaws"] {
-  --ink: #edfaff;
-  --muted: #a9cad3;
-  --dim: #83aeb9;
-  --page: #06151d;
-  --panel: #0c2530;
-  --panel-soft: #123b49;
-  --line: #2f6979;
-  --coral: #69d6e8;
-  --coral-dark: #237b91;
-  --cream: #effcff;
-  --blue: #8ce5f2;
-  --blue-dark: #277b8e;
-  --blue-soft: #103542;
-  --orbit-edge: #32899b;
-  --orbit-fill: #071d27;
-  --orbit-accent: #8ce5f2;
-  --orbit-glow: rgba(105, 214, 232, 0.24);
 }
 
 .route-transition {
@@ -458,8 +250,7 @@ button { cursor: pointer; }
   animation: route-enter 900ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
 }
 
-.route-transition > main:not(.AppMainMenu) > *,
-.route-transition > .AppMainMenu > .main-page-content > * {
+.route-transition > main:not(.AppMainMenu) > *, .route-transition > .AppMainMenu > .main-page-content > * {
   animation: content-enter 900ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
 }
 
@@ -501,8 +292,7 @@ button { cursor: pointer; }
     animation-duration: 620ms;
   }
 
-  .route-transition > main:not(.AppMainMenu) > *,
-  .route-transition > .AppMainMenu > .main-page-content > * {
+  .route-transition > main:not(.AppMainMenu) > *, .route-transition > .AppMainMenu > .main-page-content > * {
     animation-duration: 560ms;
   }
 }
@@ -511,8 +301,7 @@ button { cursor: pointer; }
    one. Kept short so the existing route-enter animation above is what you mostly see. Browsers without View
    Transitions just skip this and get the enter animation alone. */
 @supports (view-transition-name: none) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
+  ::view-transition-old(root), ::view-transition-new(root) {
     animation-duration: 220ms;
     animation-timing-function: ease-out;
   }
@@ -527,11 +316,6 @@ button { cursor: pointer; }
   pointer-events: none;
   display: block;
   overflow: hidden;
-}
-
-.random-image-layer--main {
-  transform: rotate(0deg);
-  transform-origin: center;
 }
 
 .background-image {
@@ -574,22 +358,17 @@ button { cursor: pointer; }
   z-index: 1;
 }
 
-.main-panel,
-.main-page-content,
-.game-page,
-.anime-page,
-.three-d-page,
-.site-header {
+.main-panel, .main-page-content, .game-page, .three-d-page, .site-header {
   position: relative;
   z-index: 1;
 }
 
-.AppMainMenu, .game-page, .three-d-page, .anime-page {
+.AppMainMenu, .game-page, .three-d-page {
   position: relative;
   z-index: 1;
 }
 
-.home-link, .page-back-link {
+.home-link {
   display: inline-flex;
   align-items: center;
   gap: 0.625rem;
@@ -638,14 +417,12 @@ button { cursor: pointer; }
   border-color: var(--coral);
 }
 
-.home-link:hover .home-link-arrow,
-.home-link:focus-visible .home-link-arrow {
+.home-link:hover .home-link-arrow, .home-link:focus-visible .home-link-arrow {
   color: var(--page);
   background: var(--coral);
 }
 
-.site-header .home-link:hover,
-.site-header .home-link:focus-visible {
+.site-header .home-link:hover, .site-header .home-link:focus-visible {
   color: var(--cream) !important;
   background: color-mix(in srgb, var(--panel) 82%, var(--coral));
 }
@@ -657,23 +434,6 @@ button { cursor: pointer; }
   font-size: 0.9375rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-
-.app-shell[data-theme="light-blue"] .site-header .home-link {
-  color: #fff !important;
-  background: #262238;
-  border-color: #bdb4e4;
-  box-shadow: 0 0.35rem 0 #43208f;
-}
-
-.app-shell[data-theme="light-blue"] .site-header .home-link-label {
-  color: #fff !important;
-  text-shadow: 0 1px 2px #1d1238;
-}
-
-.app-shell[data-theme="light-blue"] .site-header .home-link-arrow {
-  color: #fff;
-  border-color: #bdb4e4;
 }
 
 .AppMainMenu {
@@ -813,8 +573,7 @@ button { cursor: pointer; }
   transition: background 120ms ease;
 }
 
-.about-page summary:hover,
-.about-page summary:focus-visible {
+.about-page summary:hover, .about-page summary:focus-visible {
   background: rgba(255, 255, 255, 0.08);
 }
 
@@ -858,24 +617,6 @@ button { cursor: pointer; }
   font-family: var(--mono);
 }
 
-.about-page .about-highlight {
-  display: block;
-  margin: 0.5rem 0;
-  color: var(--blue);
-  font-family: var(--pixel);
-  font-size: 0.75rem;
-  font-weight: 400;
-  line-height: 1.8;
-}
-
-.about-page .about-highlight-inline {
-  display: inline;
-  margin: 0;
-  line-height: inherit;
-}
-
-.about-page .about-emoticon { color: var(--coral); }
-
 .page-intro {
   max-width: 29.375rem;
   margin: 1.625rem 0 3.25rem;
@@ -884,69 +625,6 @@ button { cursor: pointer; }
   font-size: clamp(1rem, 2vw, 1.3125rem);
   line-height: 1.55;
 }
-
-.game-grid {
-  position: relative;
-  width: calc(100% + 2rem);
-  margin-left: -1rem;
-  max-width: none;
-  min-height: clamp(11rem, 18vw, 15rem);
-}
-
-.game-card {
-  display: flex;
-  position: absolute;
-  top: 0;
-  height: 100%;
-  min-height: 0;
-  padding: clamp(1.25rem, 2.5vw, 2.25rem);
-  align-items: center;
-  flex-direction: column;
-  justify-content: space-between;
-  isolation: isolate;
-  border: 0;
-  color: var(--ink);
-  background: var(--coral-dark);
-  text-decoration: none;
-  transition: border-color 11.25rem ease, background 11.25rem ease, transform 11.25rem ease, box-shadow 11.25rem ease;
-}
-
-.game-card::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0.125rem;
-  background: var(--panel);
-  clip-path: inherit;
-  content: '';
-  pointer-events: none;
-}
-
-.game-card:nth-child(1) { left: 0; width: 40.86%; clip-path: polygon(calc(70% - 2.88rem) 0%, calc(70.2% - 2.88rem) 0.667%, calc(70.4% - 2.64rem) 1.333%, calc(70.6% - 2.4rem) 2%, calc(70.8% - 2.16rem) 2.667%, calc(71% - 2rem) 3.333%, calc(71.2% - 1.92rem) 4%, calc(71.4% - 1.84rem) 4.667%, calc(71.6% - 1.68rem) 5.333%, calc(71.8% - 1.6rem) 6%, calc(72% - 1.52rem) 6.667%, calc(72.2% - 1.52rem) 7.333%, calc(72.4% - 1.52rem) 8%, calc(72.6% - 1.44rem) 8.667%, calc(72.8% - 1.52rem) 9.333%, calc(73% - 1.44rem) 10%, calc(73.2% - 2.08rem) 10.667%, calc(73.4% - 2rem) 11.333%, calc(73.6% - 2.08rem) 12%, calc(73.8% - 2rem) 12.667%, calc(74% - 2rem) 13.333%, calc(74.2% - 2.32rem) 14%, calc(74.4% - 2.88rem) 14.667%, calc(74.6% - 2.32rem) 15.333%, calc(74.8% - 1.6rem) 16%, calc(75% - 1.36rem) 16.667%, calc(75.2% - 1.12rem) 17.333%, calc(75.4% - 0.88rem) 18%, calc(75.6% - 0.8rem) 18.667%, calc(75.8% - 0.8rem) 19.333%, calc(76% - 0.8rem) 20%, calc(76.2% - 0.8rem) 20.667%, calc(76.4% - 0.96rem) 21.333%, calc(76.6% - 0.96rem) 22%, calc(76.8% - 1.04rem) 22.667%, calc(77% - 1.12rem) 23.333%, calc(77.2% - 1.28rem) 24%, calc(77.4% - 1.36rem) 24.667%, calc(77.6% - 1.44rem) 25.333%, calc(77.8% - 1.52rem) 26%, calc(78% - 1.68rem) 26.667%, calc(78.2% - 1.76rem) 27.333%, calc(78.4% - 1.84rem) 28%, calc(78.6% - 1.92rem) 28.667%, calc(78.8% - 2.08rem) 29.333%, calc(79% - 2.16rem) 30%, calc(79.2% - 2.32rem) 30.667%, calc(79.4% - 2.4rem) 31.333%, calc(79.6% - 2.64rem) 32%, calc(79.8% - 2.48rem) 32.667%, calc(80% - 2.32rem) 33.333%, calc(80.2% - 2.16rem) 34%, calc(80.4% - 1.68rem) 34.667%, calc(80.6% - 1.44rem) 35.333%, calc(80.8% - 1.04rem) 36%, calc(81% - 0.56rem) 36.667%, calc(81.2% - 0.24rem) 37.333%, calc(81.4% - 0rem) 38%, calc(81.6% - 0.24rem) 38.667%, calc(81.8% - 0.08rem) 39.333%, calc(82% - 0.48rem) 40%, calc(82.2% - 0.64rem) 40.667%, calc(82.4% - 0.72rem) 41.333%, calc(82.6% - 0.56rem) 42%, calc(82.8% - 0.64rem) 42.667%, calc(83% - 0.8rem) 43.333%, calc(83.2% - 1.04rem) 44%, calc(83.4% - 1.2rem) 44.667%, calc(83.6% - 1.6rem) 45.333%, calc(83.8% - 1.76rem) 46%, calc(84% - 1.92rem) 46.667%, calc(84.2% - 2.08rem) 47.333%, calc(84.4% - 2.4rem) 48%, calc(84.6% - 2.56rem) 48.667%, calc(84.8% - 2.72rem) 49.333%, calc(85% - 2.88rem) 50%, calc(85.2% - 2.64rem) 50.667%, calc(85.4% - 2.4rem) 51.333%, calc(85.6% - 2.24rem) 52%, calc(85.8% - 2.16rem) 52.667%, calc(86% - 1.92rem) 53.333%, calc(86.2% - 1.84rem) 54%, calc(86.4% - 1.76rem) 54.667%, calc(86.6% - 1.68rem) 55.333%, calc(86.8% - 1.52rem) 56%, calc(87% - 1.52rem) 56.667%, calc(87.2% - 1.44rem) 57.333%, calc(87.4% - 1.52rem) 58%, calc(87.6% - 1.52rem) 58.667%, calc(87.8% - 1.44rem) 59.333%, calc(88% - 1.76rem) 60%, calc(88.2% - 2.08rem) 60.667%, calc(88.4% - 2.08rem) 61.333%, calc(88.6% - 2rem) 62%, calc(88.8% - 2.08rem) 62.667%, calc(89% - 2rem) 63.333%, calc(89.2% - 2.88rem) 64%, calc(89.4% - 2.32rem) 64.667%, calc(89.6% - 1.92rem) 65.333%, calc(89.8% - 1.6rem) 66%, calc(90% - 1.12rem) 66.667%, calc(90.2% - 0.88rem) 67.333%, calc(90.4% - 0.8rem) 68%, calc(90.6% - 0.8rem) 68.667%, calc(90.8% - 0.8rem) 69.333%, calc(91% - 0.8rem) 70%, calc(91.2% - 0.88rem) 70.667%, calc(91.4% - 0.96rem) 71.333%, calc(91.6% - 1.04rem) 72%, calc(91.8% - 1.12rem) 72.667%, calc(92% - 1.2rem) 73.333%, calc(92.2% - 1.28rem) 74%, calc(92.4% - 1.44rem) 74.667%, calc(92.6% - 1.52rem) 75.333%, calc(92.8% - 1.6rem) 76%, calc(93% - 1.68rem) 76.667%, calc(93.2% - 1.84rem) 77.333%, calc(93.4% - 1.92rem) 78%, calc(93.6% - 2rem) 78.667%, calc(93.8% - 2.08rem) 79.333%, calc(94% - 2.32rem) 80%, calc(94.2% - 2.4rem) 80.667%, calc(94.4% - 2.56rem) 81.333%, calc(94.6% - 2.64rem) 82%, calc(94.8% - 2.32rem) 82.667%, calc(95% - 2.16rem) 83.333%, calc(95.2% - 1.92rem) 84%, calc(95.4% - 1.68rem) 84.667%, calc(95.6% - 1.04rem) 85.333%, calc(95.8% - 0.56rem) 86%, calc(96% - 0.08rem) 86.667%, calc(96.2% - 0.24rem) 87.333%, calc(96.4% - 0.24rem) 88%, calc(96.6% - 0.08rem) 88.667%, calc(96.8% - 0.24rem) 89.333%, calc(97% - 0.48rem) 90%, calc(97.2% - 0.72rem) 90.667%, calc(97.4% - 0.56rem) 91.333%, calc(97.6% - 0.8rem) 92%, calc(97.8% - 0.64rem) 92.667%, calc(98% - 1.04rem) 93.333%, calc(98.2% - 1.2rem) 94%, calc(98.4% - 1.36rem) 94.667%, calc(98.6% - 1.6rem) 95.333%, calc(98.8% - 1.92rem) 96%, calc(99% - 2.08rem) 96.667%, calc(99.2% - 2.24rem) 97.333%, calc(99.4% - 2.4rem) 98%, calc(99.6% - 2.72rem) 98.667%, calc(99.8% - 2.88rem) 99.333%, calc(100% - 2.88rem) 100%, calc(0% + 2.88rem) 100%, calc(0% + 2.88rem) 99.347%, calc(0% + 2.32rem) 98.693%, calc(0% + 2.08rem) 98.04%, calc(0% + 2rem) 97.387%, calc(0% + 2.08rem) 96.733%, calc(0% + 2rem) 96.08%, calc(0% + 1.76rem) 95.427%, calc(0% + 1.44rem) 94.773%, calc(0% + 1.52rem) 94.12%, calc(0% + 1.44rem) 93.467%, calc(0% + 1.44rem) 92.813%, calc(0% + 1.52rem) 92.16%, calc(0% + 1.52rem) 91.507%, calc(0% + 1.6rem) 90.853%, calc(0% + 1.76rem) 90.2%, calc(0% + 1.84rem) 89.547%, calc(0% + 1.92rem) 88.893%, calc(0% + 2rem) 88.24%, calc(0% + 2.24rem) 87.587%, calc(0% + 2.4rem) 86.933%, calc(0% + 2.64rem) 86.28%, calc(0% + 2.88rem) 85.627%, calc(0% + 2.72rem) 84.973%, calc(0% + 2.56rem) 84.32%, calc(0% + 2.4rem) 83.667%, calc(0% + 2.24rem) 83.013%, calc(0% + 1.92rem) 82.36%, calc(0% + 1.76rem) 81.707%, calc(0% + 1.6rem) 81.053%, calc(0% + 1.36rem) 80.4%, calc(0% + 1.04rem) 79.747%, calc(0% + 0.8rem) 79.093%, calc(0% + 0.64rem) 78.44%, calc(0% + 0.8rem) 77.787%, calc(0% + 0.72rem) 77.133%, calc(0% + 0.64rem) 76.48%, calc(0% + 0.48rem) 75.827%, calc(0% + 0.24rem) 75.173%, calc(0% + 0.24rem) 74.52%, calc(0% + 0rem) 73.867%, calc(0% + 0.24rem) 73.213%, calc(0% + 0.08rem) 72.56%, calc(0% + 1.04rem) 71.907%, calc(0% + 1.44rem) 71.253%, calc(0% + 1.68rem) 70.6%, calc(0% + 1.92rem) 69.947%, calc(0% + 2.32rem) 69.293%, calc(0% + 2.48rem) 68.64%, calc(0% + 2.64rem) 67.987%, calc(0% + 2.56rem) 67.333%, calc(0% + 2.32rem) 66.68%, calc(0% + 2.16rem) 66.027%, calc(0% + 2.08rem) 65.373%, calc(0% + 2rem) 64.72%, calc(0% + 1.84rem) 64.067%, calc(0% + 1.76rem) 63.413%, calc(0% + 1.68rem) 62.76%, calc(0% + 1.6rem) 62.107%, calc(0% + 1.44rem) 61.453%, calc(0% + 1.36rem) 60.8%, calc(0% + 1.28rem) 60.147%, calc(0% + 1.2rem) 59.493%, calc(0% + 1.04rem) 58.84%, calc(0% + 0.96rem) 58.187%, calc(0% + 0.96rem) 57.533%, calc(0% + 0.88rem) 56.88%, calc(0% + 0.8rem) 56.227%, calc(0% + 0.8rem) 55.573%, calc(0% + 0.8rem) 54.92%, calc(0% + 0.8rem) 54.267%, calc(0% + 1.12rem) 53.613%, calc(0% + 1.36rem) 52.96%, calc(0% + 1.6rem) 52.307%, calc(0% + 1.92rem) 51.653%, calc(0% + 2.88rem) 51%, calc(0% + 2.32rem) 50.347%, calc(0% + 2rem) 49.693%, calc(0% + 2.08rem) 49.04%, calc(0% + 2.08rem) 48.387%, calc(0% + 2rem) 47.733%, calc(0% + 2.08rem) 47.08%, calc(0% + 1.76rem) 46.427%, calc(0% + 1.52rem) 45.773%, calc(0% + 1.44rem) 45.12%, calc(0% + 1.52rem) 44.467%, calc(0% + 1.44rem) 43.813%, calc(0% + 1.52rem) 43.16%, calc(0% + 1.6rem) 42.507%, calc(0% + 1.68rem) 41.853%, calc(0% + 1.76rem) 41.2%, calc(0% + 1.92rem) 40.547%, calc(0% + 2rem) 39.893%, calc(0% + 2.16rem) 39.24%, calc(0% + 2.24rem) 38.587%, calc(0% + 2.64rem) 37.933%, calc(0% + 2.88rem) 37.28%, calc(0% + 2.88rem) 36.627%, calc(0% + 2.72rem) 35.973%, calc(0% + 2.4rem) 35.32%, calc(0% + 2.24rem) 34.667%, calc(0% + 2.08rem) 34.013%, calc(0% + 1.92rem) 33.36%, calc(0% + 1.6rem) 32.707%, calc(0% + 1.36rem) 32.053%, calc(0% + 1.2rem) 31.4%, calc(0% + 1.04rem) 30.747%, calc(0% + 0.64rem) 30.093%, calc(0% + 0.8rem) 29.44%, calc(0% + 0.56rem) 28.787%, calc(0% + 0.72rem) 28.133%, calc(0% + 0.48rem) 27.48%, calc(0% + 0.24rem) 26.827%, calc(0% + 0.08rem) 26.173%, calc(0% + 0.24rem) 25.52%, calc(0% + 0.24rem) 24.867%, calc(0% + 0.08rem) 24.213%, calc(0% + 0.56rem) 23.56%, calc(0% + 1.04rem) 22.907%, calc(0% + 1.68rem) 22.253%, calc(0% + 1.92rem) 21.6%, calc(0% + 2.16rem) 20.947%, calc(0% + 2.32rem) 20.293%, calc(0% + 2.64rem) 19.64%, calc(0% + 2.56rem) 18.987%, calc(0% + 2.4rem) 18.333%, calc(0% + 2.32rem) 17.68%, calc(0% + 2.08rem) 17.027%, calc(0% + 2rem) 16.373%, calc(0% + 1.92rem) 15.72%, calc(0% + 1.84rem) 15.067%, calc(0% + 1.68rem) 14.413%, calc(0% + 1.6rem) 13.76%, calc(0% + 1.52rem) 13.107%, calc(0% + 1.44rem) 12.453%, calc(0% + 1.28rem) 11.8%, calc(0% + 1.2rem) 11.147%, calc(0% + 1.12rem) 10.493%, calc(0% + 1.04rem) 9.84%, calc(0% + 0.96rem) 9.187%, calc(0% + 0.88rem) 8.533%, calc(0% + 0.8rem) 7.88%, calc(0% + 0.8rem) 7.227%, calc(0% + 0.8rem) 6.573%, calc(0% + 0.8rem) 5.92%, calc(0% + 0.88rem) 5.267%, calc(0% + 1.12rem) 4.613%, calc(0% + 1.6rem) 3.96%, calc(0% + 1.92rem) 3.307%, calc(0% + 2.32rem) 2.653%, calc(0% + 2.88rem) 2%); }
-.game-card:nth-child(2) { left: 29.5%; width: 42.8%; clip-path: polygon(calc(100% - 2.88rem) 0%, calc(99.782% - 2.88rem) 0.667%, calc(99.564% - 2.64rem) 1.333%, calc(99.346% - 2.4rem) 2%, calc(99.128% - 2.16rem) 2.667%, calc(98.91% - 2rem) 3.333%, calc(98.692% - 1.92rem) 4%, calc(98.474% - 1.84rem) 4.667%, calc(98.256% - 1.68rem) 5.333%, calc(98.038% - 1.6rem) 6%, calc(97.82% - 1.52rem) 6.667%, calc(97.602% - 1.52rem) 7.333%, calc(97.384% - 1.52rem) 8%, calc(97.166% - 1.44rem) 8.667%, calc(96.948% - 1.52rem) 9.333%, calc(96.73% - 1.44rem) 10%, calc(96.512% - 2.08rem) 10.667%, calc(96.294% - 2rem) 11.333%, calc(96.076% - 2.08rem) 12%, calc(95.858% - 2rem) 12.667%, calc(95.64% - 2rem) 13.333%, calc(95.422% - 2.32rem) 14%, calc(95.204% - 2.88rem) 14.667%, calc(94.986% - 2.32rem) 15.333%, calc(94.768% - 1.6rem) 16%, calc(94.55% - 1.36rem) 16.667%, calc(94.332% - 1.12rem) 17.333%, calc(94.114% - 0.88rem) 18%, calc(93.896% - 0.8rem) 18.667%, calc(93.678% - 0.8rem) 19.333%, calc(93.46% - 0.8rem) 20%, calc(93.242% - 0.8rem) 20.667%, calc(93.024% - 0.96rem) 21.333%, calc(92.806% - 0.96rem) 22%, calc(92.588% - 1.04rem) 22.667%, calc(92.37% - 1.12rem) 23.333%, calc(92.152% - 1.28rem) 24%, calc(91.934% - 1.36rem) 24.667%, calc(91.716% - 1.44rem) 25.333%, calc(91.498% - 1.52rem) 26%, calc(91.28% - 1.68rem) 26.667%, calc(91.062% - 1.76rem) 27.333%, calc(90.844% - 1.84rem) 28%, calc(90.626% - 1.92rem) 28.667%, calc(90.408% - 2.08rem) 29.333%, calc(90.19% - 2.16rem) 30%, calc(89.972% - 2.32rem) 30.667%, calc(89.754% - 2.4rem) 31.333%, calc(89.536% - 2.64rem) 32%, calc(89.318% - 2.48rem) 32.667%, calc(89.1% - 2.32rem) 33.333%, calc(88.882% - 2.16rem) 34%, calc(88.664% - 1.68rem) 34.667%, calc(88.446% - 1.44rem) 35.333%, calc(88.228% - 1.04rem) 36%, calc(88.01% - 0.56rem) 36.667%, calc(87.792% - 0.24rem) 37.333%, calc(87.574% - 0rem) 38%, calc(87.356% - 0.24rem) 38.667%, calc(87.138% - 0.08rem) 39.333%, calc(86.92% - 0.48rem) 40%, calc(86.702% - 0.64rem) 40.667%, calc(86.484% - 0.72rem) 41.333%, calc(86.266% - 0.56rem) 42%, calc(86.048% - 0.64rem) 42.667%, calc(85.83% - 0.8rem) 43.333%, calc(85.612% - 1.04rem) 44%, calc(85.394% - 1.2rem) 44.667%, calc(85.176% - 1.6rem) 45.333%, calc(84.958% - 1.76rem) 46%, calc(84.74% - 1.92rem) 46.667%, calc(84.522% - 2.08rem) 47.333%, calc(84.304% - 2.4rem) 48%, calc(84.086% - 2.56rem) 48.667%, calc(83.868% - 2.72rem) 49.333%, calc(83.65% - 2.88rem) 50%, calc(83.432% - 2.64rem) 50.667%, calc(83.214% - 2.4rem) 51.333%, calc(82.996% - 2.24rem) 52%, calc(82.778% - 2.16rem) 52.667%, calc(82.56% - 1.92rem) 53.333%, calc(82.342% - 1.84rem) 54%, calc(82.124% - 1.76rem) 54.667%, calc(81.906% - 1.68rem) 55.333%, calc(81.688% - 1.52rem) 56%, calc(81.47% - 1.52rem) 56.667%, calc(81.252% - 1.44rem) 57.333%, calc(81.034% - 1.52rem) 58%, calc(80.816% - 1.52rem) 58.667%, calc(80.598% - 1.44rem) 59.333%, calc(80.38% - 1.76rem) 60%, calc(80.162% - 2.08rem) 60.667%, calc(79.944% - 2.08rem) 61.333%, calc(79.726% - 2rem) 62%, calc(79.508% - 2.08rem) 62.667%, calc(79.29% - 2rem) 63.333%, calc(79.072% - 2.88rem) 64%, calc(78.854% - 2.32rem) 64.667%, calc(78.636% - 1.92rem) 65.333%, calc(78.418% - 1.6rem) 66%, calc(78.2% - 1.12rem) 66.667%, calc(77.982% - 0.88rem) 67.333%, calc(77.764% - 0.8rem) 68%, calc(77.546% - 0.8rem) 68.667%, calc(77.328% - 0.8rem) 69.333%, calc(77.11% - 0.8rem) 70%, calc(76.892% - 0.88rem) 70.667%, calc(76.674% - 0.96rem) 71.333%, calc(76.456% - 1.04rem) 72%, calc(76.238% - 1.12rem) 72.667%, calc(76.02% - 1.2rem) 73.333%, calc(75.802% - 1.28rem) 74%, calc(75.584% - 1.44rem) 74.667%, calc(75.366% - 1.52rem) 75.333%, calc(75.148% - 1.6rem) 76%, calc(74.93% - 1.68rem) 76.667%, calc(74.712% - 1.84rem) 77.333%, calc(74.494% - 1.92rem) 78%, calc(74.276% - 2rem) 78.667%, calc(74.058% - 2.08rem) 79.333%, calc(73.84% - 2.32rem) 80%, calc(73.622% - 2.4rem) 80.667%, calc(73.404% - 2.56rem) 81.333%, calc(73.186% - 2.64rem) 82%, calc(72.968% - 2.32rem) 82.667%, calc(72.75% - 2.16rem) 83.333%, calc(72.532% - 1.92rem) 84%, calc(72.314% - 1.68rem) 84.667%, calc(72.096% - 1.04rem) 85.333%, calc(71.878% - 0.56rem) 86%, calc(71.66% - 0.08rem) 86.667%, calc(71.442% - 0.24rem) 87.333%, calc(71.224% - 0.24rem) 88%, calc(71.006% - 0.08rem) 88.667%, calc(70.788% - 0.24rem) 89.333%, calc(70.57% - 0.48rem) 90%, calc(70.352% - 0.72rem) 90.667%, calc(70.134% - 0.56rem) 91.333%, calc(69.916% - 0.8rem) 92%, calc(69.698% - 0.64rem) 92.667%, calc(69.48% - 1.04rem) 93.333%, calc(69.262% - 1.2rem) 94%, calc(69.044% - 1.36rem) 94.667%, calc(68.826% - 1.6rem) 95.333%, calc(68.608% - 1.92rem) 96%, calc(68.39% - 2.08rem) 96.667%, calc(68.172% - 2.24rem) 97.333%, calc(67.954% - 2.4rem) 98%, calc(67.736% - 2.72rem) 98.667%, calc(67.518% - 2.88rem) 99.333%, calc(67.3% - 2.88rem) 100%, calc(28.5% + 2.88rem) 100%, calc(28.31% + 2.88rem) 99.333%, calc(28.12% + 2.32rem) 98.667%, calc(27.93% + 2.08rem) 98%, calc(27.74% + 2rem) 97.333%, calc(27.55% + 2.08rem) 96.667%, calc(27.36% + 2rem) 96%, calc(27.17% + 1.76rem) 95.333%, calc(26.98% + 1.44rem) 94.667%, calc(26.79% + 1.52rem) 94%, calc(26.6% + 1.44rem) 93.333%, calc(26.41% + 1.44rem) 92.667%, calc(26.22% + 1.52rem) 92%, calc(26.03% + 1.52rem) 91.333%, calc(25.84% + 1.6rem) 90.667%, calc(25.65% + 1.76rem) 90%, calc(25.46% + 1.84rem) 89.333%, calc(25.27% + 1.92rem) 88.667%, calc(25.08% + 2rem) 88%, calc(24.89% + 2.24rem) 87.333%, calc(24.7% + 2.4rem) 86.667%, calc(24.51% + 2.64rem) 86%, calc(24.32% + 2.88rem) 85.333%, calc(24.13% + 2.72rem) 84.667%, calc(23.94% + 2.56rem) 84%, calc(23.75% + 2.4rem) 83.333%, calc(23.56% + 2.24rem) 82.667%, calc(23.37% + 1.92rem) 82%, calc(23.18% + 1.76rem) 81.333%, calc(22.99% + 1.6rem) 80.667%, calc(22.8% + 1.36rem) 80%, calc(22.61% + 1.04rem) 79.333%, calc(22.42% + 0.8rem) 78.667%, calc(22.23% + 0.64rem) 78%, calc(22.04% + 0.8rem) 77.333%, calc(21.85% + 0.72rem) 76.667%, calc(21.66% + 0.64rem) 76%, calc(21.47% + 0.48rem) 75.333%, calc(21.28% + 0.24rem) 74.667%, calc(21.09% + 0.24rem) 74%, calc(20.9% + 0rem) 73.333%, calc(20.71% + 0.24rem) 72.667%, calc(20.52% + 0.08rem) 72%, calc(20.33% + 1.04rem) 71.333%, calc(20.14% + 1.44rem) 70.667%, calc(19.95% + 1.68rem) 70%, calc(19.76% + 1.92rem) 69.333%, calc(19.57% + 2.32rem) 68.667%, calc(19.38% + 2.48rem) 68%, calc(19.19% + 2.64rem) 67.333%, calc(19% + 2.56rem) 66.667%, calc(18.81% + 2.32rem) 66%, calc(18.62% + 2.16rem) 65.333%, calc(18.43% + 2.08rem) 64.667%, calc(18.24% + 2rem) 64%, calc(18.05% + 1.84rem) 63.333%, calc(17.86% + 1.76rem) 62.667%, calc(17.67% + 1.68rem) 62%, calc(17.48% + 1.6rem) 61.333%, calc(17.29% + 1.44rem) 60.667%, calc(17.1% + 1.36rem) 60%, calc(16.91% + 1.28rem) 59.333%, calc(16.72% + 1.2rem) 58.667%, calc(16.53% + 1.04rem) 58%, calc(16.34% + 0.96rem) 57.333%, calc(16.15% + 0.96rem) 56.667%, calc(15.96% + 0.88rem) 56%, calc(15.77% + 0.8rem) 55.333%, calc(15.58% + 0.8rem) 54.667%, calc(15.39% + 0.8rem) 54%, calc(15.2% + 0.8rem) 53.333%, calc(15.01% + 1.12rem) 52.667%, calc(14.82% + 1.36rem) 52%, calc(14.63% + 1.6rem) 51.333%, calc(14.44% + 1.92rem) 50.667%, calc(14.25% + 2.88rem) 50%, calc(14.06% + 2.32rem) 49.333%, calc(13.87% + 2rem) 48.667%, calc(13.68% + 2.08rem) 48%, calc(13.49% + 2.08rem) 47.333%, calc(13.3% + 2rem) 46.667%, calc(13.11% + 2.08rem) 46%, calc(12.92% + 1.76rem) 45.333%, calc(12.73% + 1.52rem) 44.667%, calc(12.54% + 1.44rem) 44%, calc(12.35% + 1.52rem) 43.333%, calc(12.16% + 1.44rem) 42.667%, calc(11.97% + 1.52rem) 42%, calc(11.78% + 1.6rem) 41.333%, calc(11.59% + 1.68rem) 40.667%, calc(11.4% + 1.76rem) 40%, calc(11.21% + 1.92rem) 39.333%, calc(11.02% + 2rem) 38.667%, calc(10.83% + 2.16rem) 38%, calc(10.64% + 2.24rem) 37.333%, calc(10.45% + 2.64rem) 36.667%, calc(10.26% + 2.88rem) 36%, calc(10.07% + 2.88rem) 35.333%, calc(9.88% + 2.72rem) 34.667%, calc(9.69% + 2.4rem) 34%, calc(9.5% + 2.24rem) 33.333%, calc(9.31% + 2.08rem) 32.667%, calc(9.12% + 1.92rem) 32%, calc(8.93% + 1.6rem) 31.333%, calc(8.74% + 1.36rem) 30.667%, calc(8.55% + 1.2rem) 30%, calc(8.36% + 1.04rem) 29.333%, calc(8.17% + 0.64rem) 28.667%, calc(7.98% + 0.8rem) 28%, calc(7.79% + 0.56rem) 27.333%, calc(7.6% + 0.72rem) 26.667%, calc(7.41% + 0.48rem) 26%, calc(7.22% + 0.24rem) 25.333%, calc(7.03% + 0.08rem) 24.667%, calc(6.84% + 0.24rem) 24%, calc(6.65% + 0.24rem) 23.333%, calc(6.46% + 0.08rem) 22.667%, calc(6.27% + 0.56rem) 22%, calc(6.08% + 1.04rem) 21.333%, calc(5.89% + 1.68rem) 20.667%, calc(5.7% + 1.92rem) 20%, calc(5.51% + 2.16rem) 19.333%, calc(5.32% + 2.32rem) 18.667%, calc(5.13% + 2.64rem) 18%, calc(4.94% + 2.56rem) 17.333%, calc(4.75% + 2.4rem) 16.667%, calc(4.56% + 2.32rem) 16%, calc(4.37% + 2.08rem) 15.333%, calc(4.18% + 2rem) 14.667%, calc(3.99% + 1.92rem) 14%, calc(3.8% + 1.84rem) 13.333%, calc(3.61% + 1.68rem) 12.667%, calc(3.42% + 1.6rem) 12%, calc(3.23% + 1.52rem) 11.333%, calc(3.04% + 1.44rem) 10.667%, calc(2.85% + 1.28rem) 10%, calc(2.66% + 1.2rem) 9.333%, calc(2.47% + 1.12rem) 8.667%, calc(2.28% + 1.04rem) 8%, calc(2.09% + 0.96rem) 7.333%, calc(1.9% + 0.88rem) 6.667%, calc(1.71% + 0.8rem) 6%, calc(1.52% + 0.8rem) 5.333%, calc(1.33% + 0.8rem) 4.667%, calc(1.14% + 0.8rem) 4%, calc(0.95% + 0.88rem) 3.333%, calc(0.76% + 1.12rem) 2.667%, calc(0.57% + 1.6rem) 2%, calc(0.38% + 1.92rem) 1.333%, calc(0.19% + 2.32rem) 0.667%, calc(0% + 2.88rem) 0%); }
-.game-card:nth-child(3) { left: 59.14%; width: 40.86%; clip-path: polygon(calc(100% - 2.88rem) 2%, calc(100% - 2.88rem) 2.653%, calc(100% - 2.64rem) 3.307%, calc(100% - 2.4rem) 3.96%, calc(100% - 2.16rem) 4.613%, calc(100% - 2rem) 5.267%, calc(100% - 1.92rem) 5.92%, calc(100% - 1.84rem) 6.573%, calc(100% - 1.68rem) 7.227%, calc(100% - 1.6rem) 7.88%, calc(100% - 1.52rem) 8.533%, calc(100% - 1.52rem) 9.187%, calc(100% - 1.52rem) 9.84%, calc(100% - 1.44rem) 10.493%, calc(100% - 1.52rem) 11.147%, calc(100% - 1.44rem) 11.8%, calc(100% - 2.08rem) 12.453%, calc(100% - 2rem) 13.107%, calc(100% - 2.08rem) 13.76%, calc(100% - 2rem) 14.413%, calc(100% - 2rem) 15.067%, calc(100% - 2.32rem) 15.72%, calc(100% - 2.88rem) 16.373%, calc(100% - 2.32rem) 17.027%, calc(100% - 1.6rem) 17.68%, calc(100% - 1.36rem) 18.333%, calc(100% - 1.12rem) 18.987%, calc(100% - 0.88rem) 19.64%, calc(100% - 0.8rem) 20.293%, calc(100% - 0.8rem) 20.947%, calc(100% - 0.8rem) 21.6%, calc(100% - 0.8rem) 22.253%, calc(100% - 0.96rem) 22.907%, calc(100% - 0.96rem) 23.56%, calc(100% - 1.04rem) 24.213%, calc(100% - 1.12rem) 24.867%, calc(100% - 1.28rem) 25.52%, calc(100% - 1.36rem) 26.173%, calc(100% - 1.44rem) 26.827%, calc(100% - 1.52rem) 27.48%, calc(100% - 1.68rem) 28.133%, calc(100% - 1.76rem) 28.787%, calc(100% - 1.84rem) 29.44%, calc(100% - 1.92rem) 30.093%, calc(100% - 2.08rem) 30.747%, calc(100% - 2.16rem) 31.4%, calc(100% - 2.32rem) 32.053%, calc(100% - 2.4rem) 32.707%, calc(100% - 2.64rem) 33.36%, calc(100% - 2.48rem) 34.013%, calc(100% - 2.32rem) 34.667%, calc(100% - 2.16rem) 35.32%, calc(100% - 1.68rem) 35.973%, calc(100% - 1.44rem) 36.627%, calc(100% - 1.04rem) 37.28%, calc(100% - 0.56rem) 37.933%, calc(100% - 0.24rem) 38.587%, calc(100% - 0rem) 39.24%, calc(100% - 0.24rem) 39.893%, calc(100% - 0.08rem) 40.547%, calc(100% - 0.48rem) 41.2%, calc(100% - 0.64rem) 41.853%, calc(100% - 0.72rem) 42.507%, calc(100% - 0.56rem) 43.16%, calc(100% - 0.64rem) 43.813%, calc(100% - 0.8rem) 44.467%, calc(100% - 1.04rem) 45.12%, calc(100% - 1.2rem) 45.773%, calc(100% - 1.6rem) 46.427%, calc(100% - 1.76rem) 47.08%, calc(100% - 1.92rem) 47.733%, calc(100% - 2.08rem) 48.387%, calc(100% - 2.4rem) 49.04%, calc(100% - 2.56rem) 49.693%, calc(100% - 2.72rem) 50.347%, calc(100% - 2.88rem) 51%, calc(100% - 2.64rem) 51.653%, calc(100% - 2.4rem) 52.307%, calc(100% - 2.24rem) 52.96%, calc(100% - 2.16rem) 53.613%, calc(100% - 1.92rem) 54.267%, calc(100% - 1.84rem) 54.92%, calc(100% - 1.76rem) 55.573%, calc(100% - 1.68rem) 56.227%, calc(100% - 1.52rem) 56.88%, calc(100% - 1.52rem) 57.533%, calc(100% - 1.44rem) 58.187%, calc(100% - 1.52rem) 58.84%, calc(100% - 1.52rem) 59.493%, calc(100% - 1.44rem) 60.147%, calc(100% - 1.76rem) 60.8%, calc(100% - 2.08rem) 61.453%, calc(100% - 2.08rem) 62.107%, calc(100% - 2rem) 62.76%, calc(100% - 2.08rem) 63.413%, calc(100% - 2rem) 64.067%, calc(100% - 2.88rem) 64.72%, calc(100% - 2.32rem) 65.373%, calc(100% - 1.92rem) 66.027%, calc(100% - 1.6rem) 66.68%, calc(100% - 1.12rem) 67.333%, calc(100% - 0.88rem) 67.987%, calc(100% - 0.8rem) 68.64%, calc(100% - 0.8rem) 69.293%, calc(100% - 0.8rem) 69.947%, calc(100% - 0.8rem) 70.6%, calc(100% - 0.88rem) 71.253%, calc(100% - 0.96rem) 71.907%, calc(100% - 1.04rem) 72.56%, calc(100% - 1.12rem) 73.213%, calc(100% - 1.2rem) 73.867%, calc(100% - 1.28rem) 74.52%, calc(100% - 1.44rem) 75.173%, calc(100% - 1.52rem) 75.827%, calc(100% - 1.6rem) 76.48%, calc(100% - 1.68rem) 77.133%, calc(100% - 1.84rem) 77.787%, calc(100% - 1.92rem) 78.44%, calc(100% - 2rem) 79.093%, calc(100% - 2.08rem) 79.747%, calc(100% - 2.32rem) 80.4%, calc(100% - 2.4rem) 81.053%, calc(100% - 2.56rem) 81.707%, calc(100% - 2.64rem) 82.36%, calc(100% - 2.32rem) 83.013%, calc(100% - 2.16rem) 83.667%, calc(100% - 1.92rem) 84.32%, calc(100% - 1.68rem) 84.973%, calc(100% - 1.04rem) 85.627%, calc(100% - 0.56rem) 86.28%, calc(100% - 0.08rem) 86.933%, calc(100% - 0.24rem) 87.587%, calc(100% - 0.24rem) 88.24%, calc(100% - 0.08rem) 88.893%, calc(100% - 0.24rem) 89.547%, calc(100% - 0.48rem) 90.2%, calc(100% - 0.72rem) 90.853%, calc(100% - 0.56rem) 91.507%, calc(100% - 0.8rem) 92.16%, calc(100% - 0.64rem) 92.813%, calc(100% - 1.04rem) 93.467%, calc(100% - 1.2rem) 94.12%, calc(100% - 1.36rem) 94.773%, calc(100% - 1.6rem) 95.427%, calc(100% - 1.92rem) 96.08%, calc(100% - 2.08rem) 96.733%, calc(100% - 2.24rem) 97.387%, calc(100% - 2.4rem) 98.04%, calc(100% - 2.72rem) 98.693%, calc(100% - 2.88rem) 99.347%, calc(100% - 2.88rem) 100%, calc(0% + 2.88rem) 100%, calc(0.229% + 2.88rem) 99.333%, calc(0.459% + 2.32rem) 98.667%, calc(0.688% + 2.08rem) 98%, calc(0.917% + 2rem) 97.333%, calc(1.147% + 2.08rem) 96.667%, calc(1.376% + 2rem) 96%, calc(1.605% + 1.76rem) 95.333%, calc(1.835% + 1.44rem) 94.667%, calc(2.064% + 1.52rem) 94%, calc(2.293% + 1.44rem) 93.333%, calc(2.523% + 1.44rem) 92.667%, calc(2.752% + 1.52rem) 92%, calc(2.981% + 1.52rem) 91.333%, calc(3.211% + 1.6rem) 90.667%, calc(3.44% + 1.76rem) 90%, calc(3.669% + 1.84rem) 89.333%, calc(3.899% + 1.92rem) 88.667%, calc(4.128% + 2rem) 88%, calc(4.357% + 2.24rem) 87.333%, calc(4.587% + 2.4rem) 86.667%, calc(4.816% + 2.64rem) 86%, calc(5.045% + 2.88rem) 85.333%, calc(5.275% + 2.72rem) 84.667%, calc(5.504% + 2.56rem) 84%, calc(5.733% + 2.4rem) 83.333%, calc(5.963% + 2.24rem) 82.667%, calc(6.192% + 1.92rem) 82%, calc(6.421% + 1.76rem) 81.333%, calc(6.651% + 1.6rem) 80.667%, calc(6.88% + 1.36rem) 80%, calc(7.109% + 1.04rem) 79.333%, calc(7.339% + 0.8rem) 78.667%, calc(7.568% + 0.64rem) 78%, calc(7.797% + 0.8rem) 77.333%, calc(8.027% + 0.72rem) 76.667%, calc(8.256% + 0.64rem) 76%, calc(8.485% + 0.48rem) 75.333%, calc(8.715% + 0.24rem) 74.667%, calc(8.944% + 0.24rem) 74%, calc(9.173% + 0rem) 73.333%, calc(9.403% + 0.24rem) 72.667%, calc(9.632% + 0.08rem) 72%, calc(9.861% + 1.04rem) 71.333%, calc(10.091% + 1.44rem) 70.667%, calc(10.32% + 1.68rem) 70%, calc(10.549% + 1.92rem) 69.333%, calc(10.779% + 2.32rem) 68.667%, calc(11.008% + 2.48rem) 68%, calc(11.237% + 2.64rem) 67.333%, calc(11.467% + 2.56rem) 66.667%, calc(11.696% + 2.32rem) 66%, calc(11.925% + 2.16rem) 65.333%, calc(12.155% + 2.08rem) 64.667%, calc(12.384% + 2rem) 64%, calc(12.613% + 1.84rem) 63.333%, calc(12.843% + 1.76rem) 62.667%, calc(13.072% + 1.68rem) 62%, calc(13.301% + 1.6rem) 61.333%, calc(13.531% + 1.44rem) 60.667%, calc(13.76% + 1.36rem) 60%, calc(13.989% + 1.28rem) 59.333%, calc(14.219% + 1.2rem) 58.667%, calc(14.448% + 1.04rem) 58%, calc(14.677% + 0.96rem) 57.333%, calc(14.907% + 0.96rem) 56.667%, calc(15.136% + 0.88rem) 56%, calc(15.365% + 0.8rem) 55.333%, calc(15.595% + 0.8rem) 54.667%, calc(15.824% + 0.8rem) 54%, calc(16.053% + 0.8rem) 53.333%, calc(16.283% + 1.12rem) 52.667%, calc(16.512% + 1.36rem) 52%, calc(16.741% + 1.6rem) 51.333%, calc(16.971% + 1.92rem) 50.667%, calc(17.2% + 2.88rem) 50%, calc(17.429% + 2.32rem) 49.333%, calc(17.659% + 2rem) 48.667%, calc(17.888% + 2.08rem) 48%, calc(18.117% + 2.08rem) 47.333%, calc(18.347% + 2rem) 46.667%, calc(18.576% + 2.08rem) 46%, calc(18.805% + 1.76rem) 45.333%, calc(19.035% + 1.52rem) 44.667%, calc(19.264% + 1.44rem) 44%, calc(19.493% + 1.52rem) 43.333%, calc(19.723% + 1.44rem) 42.667%, calc(19.952% + 1.52rem) 42%, calc(20.181% + 1.6rem) 41.333%, calc(20.411% + 1.68rem) 40.667%, calc(20.64% + 1.76rem) 40%, calc(20.869% + 1.92rem) 39.333%, calc(21.099% + 2rem) 38.667%, calc(21.328% + 2.16rem) 38%, calc(21.557% + 2.24rem) 37.333%, calc(21.787% + 2.64rem) 36.667%, calc(22.016% + 2.88rem) 36%, calc(22.245% + 2.88rem) 35.333%, calc(22.475% + 2.72rem) 34.667%, calc(22.704% + 2.4rem) 34%, calc(22.933% + 2.24rem) 33.333%, calc(23.163% + 2.08rem) 32.667%, calc(23.392% + 1.92rem) 32%, calc(23.621% + 1.6rem) 31.333%, calc(23.851% + 1.36rem) 30.667%, calc(24.08% + 1.2rem) 30%, calc(24.309% + 1.04rem) 29.333%, calc(24.539% + 0.64rem) 28.667%, calc(24.768% + 0.8rem) 28%, calc(24.997% + 0.56rem) 27.333%, calc(25.227% + 0.72rem) 26.667%, calc(25.456% + 0.48rem) 26%, calc(25.685% + 0.24rem) 25.333%, calc(25.915% + 0.08rem) 24.667%, calc(26.144% + 0.24rem) 24%, calc(26.373% + 0.24rem) 23.333%, calc(26.603% + 0.08rem) 22.667%, calc(26.832% + 0.56rem) 22%, calc(27.061% + 1.04rem) 21.333%, calc(27.291% + 1.68rem) 20.667%, calc(27.52% + 1.92rem) 20%, calc(27.749% + 2.16rem) 19.333%, calc(27.979% + 2.32rem) 18.667%, calc(28.208% + 2.64rem) 18%, calc(28.437% + 2.56rem) 17.333%, calc(28.667% + 2.4rem) 16.667%, calc(28.896% + 2.32rem) 16%, calc(29.125% + 2.08rem) 15.333%, calc(29.355% + 2rem) 14.667%, calc(29.584% + 1.92rem) 14%, calc(29.813% + 1.84rem) 13.333%, calc(30.043% + 1.68rem) 12.667%, calc(30.272% + 1.6rem) 12%, calc(30.501% + 1.52rem) 11.333%, calc(30.731% + 1.44rem) 10.667%, calc(30.96% + 1.28rem) 10%, calc(31.189% + 1.2rem) 9.333%, calc(31.419% + 1.12rem) 8.667%, calc(31.648% + 1.04rem) 8%, calc(31.877% + 0.96rem) 7.333%, calc(32.107% + 0.88rem) 6.667%, calc(32.336% + 0.8rem) 6%, calc(32.565% + 0.8rem) 5.333%, calc(32.795% + 0.8rem) 4.667%, calc(33.024% + 0.8rem) 4%, calc(33.253% + 0.88rem) 3.333%, calc(33.483% + 1.12rem) 2.667%, calc(33.712% + 1.6rem) 2%, calc(33.941% + 1.92rem) 1.333%, calc(34.171% + 2.32rem) 0.667%, calc(34.4% + 2.88rem) 0%); }
-
-.game-card:hover, .game-card:focus-visible {
-  background: var(--coral);
-  outline: none;
-  transform: translateY(-0.3125rem);
-}
-
-.game-card:hover::before, .game-card:focus-visible::before { background: var(--panel-soft); }
-
-.game-number {
-  color: var(--coral);
-  font-family: var(--display);
-  font-size: clamp(1rem, 1.8vw, 1.5rem);
-}
-
-.game-card strong {
-  display: block;
-  font-family: var(--pixel);
-  font-size: clamp(1rem, 1.8vw, 1.75rem);
-  text-align: center;
-  white-space: nowrap;
-}
-.game-card small { display: block; margin-top: 0.75rem; color: var(--muted); font-family: var(--pixel); font-size: clamp(0.75rem, 1.1vw, 1rem); text-align: center; text-transform: uppercase; }
 
 .main-feature-links {
   --feature-notch-offset: clamp(0.5rem, 1.5vw, 1.25rem);
@@ -1036,8 +714,7 @@ button { cursor: pointer; }
   transition: transform 120ms ease, background 120ms ease, box-shadow 120ms ease;
 }
 
-.project-link:hover,
-.project-link:focus-visible {
+.project-link:hover, .project-link:focus-visible {
   background: color-mix(in srgb, var(--link-fill) 80%, var(--cream));
   box-shadow: inset 0 -0.625rem 0 var(--link-depth);
   transform: translateY(-0.1875rem);
@@ -1102,8 +779,6 @@ button { cursor: pointer; }
   opacity: 1;
 }
 
-.page-back-link { margin-bottom: 4.375rem; color: var(--muted); font-family: var(--mono); font-size: 0.75rem; text-transform: uppercase; }
-.page-back-link:hover { color: var(--coral); }
 .game-placeholder { display: grid; min-height: 45svh; margin-top: 2.625rem; place-items: center; border: 0.0625rem dashed var(--line); color: var(--muted); background: var(--panel-soft); text-align: center; }
 .game-placeholder p { margin: 0 0 0.5rem; color: var(--cream); font-family: var(--mono); }
 .game-placeholder small { font-family: var(--mono); font-size: 0.75rem; }
@@ -1133,26 +808,7 @@ button { cursor: pointer; }
 .route-loading { min-height: 30vh; display: grid; place-items: center; color: var(--muted); font-family: var(--mono); }
 
 .chat-overlay { position: fixed; right: 1.75rem; bottom: 1.75rem; z-index: 20; width: min(28.75rem, calc(100vw - 2.5rem)); }
-.chat-overlay,
-.chat-overlay * { cursor: url('/assets/Normal.cur'), auto; }
-.chat-theme-controls { display: grid; gap: 0.35rem; margin-bottom: 0.5rem; }
-.chat-theme-picker { display: flex; width: 100%; height: 1.25rem; overflow: hidden; border: 0.0625rem solid var(--line); border-radius: 999px; background: var(--panel); }
-.chat-theme-swatch { min-width: 0; flex: 1; padding: 0; border: 0; border-right: 0.0625rem solid var(--panel); background: var(--coral); opacity: 0.58; transition: opacity 120ms ease, box-shadow 120ms ease; }
-.chat-theme-swatch:last-child { border-right: 0; }
-.chat-theme-swatch[data-theme="ki"] { background: #d39455; }
-.chat-theme-swatch[data-theme="crimson"] { background: #dc143c; }
-.chat-theme-swatch[data-theme="blue"] { background: #347fc2; }
-.chat-theme-swatch[data-theme="light-blue"] { background: #a58ee6; }
-.chat-theme-swatch[data-theme="gold"] { background: #dba937; }
-.chat-theme-swatch[data-theme="jade"] { background: #67dda0; }
-.chat-theme-swatch[data-theme="secret"] { background: #74737a; }
-.chat-theme-swatch[data-theme="jaws"] { background: #238aa1; }
-.chat-theme-swatch.is-locked { position: relative; background: repeating-linear-gradient(135deg, #4a494e, #4a494e 0.25rem, #38373b 0.25rem, #38373b 0.5rem); opacity: 0.85; }
-.chat-theme-swatch.is-locked::after { position: absolute; top: 50%; left: 50%; width: 0.45rem; height: 0.35rem; border-radius: 0.06rem; background: #d6d3cb; content: ''; transform: translate(-50%, -35%); }
-.chat-theme-lock-hint { color: var(--muted); font-family: var(--mono); font-size: 0.625rem; line-height: 1.35; text-align: center; }
-.chat-theme-swatch[aria-pressed="true"] { opacity: 1; box-shadow: inset 0 0 0 0.125rem var(--cream); }
-.chat-theme-swatch:hover { opacity: 0.9; }
-.chat-theme-swatch:focus-visible { position: relative; z-index: 1; outline: 0.125rem solid var(--cream); outline-offset: -0.125rem; }
+.chat-overlay, .chat-overlay * { cursor: url('/assets/Normal.cur'), auto; }
 .chat-overlay .chat-launcher { display: flex; width: 100%; min-height: 4rem; padding: 0.625rem 1rem; align-items: center; justify-content: center; gap: 0.75rem; border: 0.0625rem solid var(--coral-dark); border-radius: 0.1875rem; color: var(--coral); background: var(--panel); font-size: 1.125rem; font-weight: 700; box-shadow: 0 0.875rem 2rem rgba(0, 0, 0, 0.42), 0 0 1rem color-mix(in srgb, var(--coral) 18%, transparent); transition: background 10rem ease, color 10rem ease, transform 10rem ease; }
 .chat-overlay .chat-launcher:hover { color: var(--page); background: var(--coral); transform: translateY(-0.1875rem); }
 .chat-launcher img { width: 2.625rem; height: 2.625rem; object-fit: contain; }
@@ -1200,17 +856,11 @@ button { cursor: pointer; }
   border-radius: 50%; 
   background: var(--coral);
 }
-.chat-loading { color: var(--muted); }
-
 @media (max-width: 43.75rem) {
   .site-header, .AppMainMenu { width: calc(100% - 2rem); }
   .site-header { padding: 1.125rem 0; }
   .main-panel { padding-top: 4rem; }
   .main-page-content { width: calc(100% + 1rem); margin-inline: -0.5rem; padding-inline: 0.5rem; }
-  .game-grid { display: grid; position: static; grid-template-columns: 1fr; width: 100%; margin-left: 0; min-height: 0; gap: 0.75rem; }
-  .game-card { position: relative; inset: auto; width: 100%; height: auto; min-height: 8.125rem; }
-  .game-card:nth-child(n) { left: auto; width: 100%; clip-path: polygon(calc(100% - 2.016rem) 0%, calc(100% - 2.016rem) 0.691%, calc(100% - 1.848rem) 1.383%, calc(100% - 1.68rem) 2.074%, calc(100% - 1.568rem) 2.765%, calc(100% - 1.512rem) 3.457%, calc(100% - 1.4rem) 4.148%, calc(100% - 1.344rem) 4.84%, calc(100% - 1.288rem) 5.531%, calc(100% - 1.232rem) 6.222%, calc(100% - 1.176rem) 6.914%, calc(100% - 1.12rem) 7.605%, calc(100% - 1.064rem) 8.296%, calc(100% - 1.064rem) 8.988%, calc(100% - 1.008rem) 9.679%, calc(100% - 1.064rem) 10.37%, calc(100% - 1.008rem) 11.062%, calc(100% - 1.064rem) 11.753%, calc(100% - 1.008rem) 12.444%, calc(100% - 1.232rem) 13.136%, calc(100% - 1.456rem) 13.827%, calc(100% - 1.4rem) 14.519%, calc(100% - 1.456rem) 15.21%, calc(100% - 1.4rem) 15.901%, calc(100% - 1.456rem) 16.593%, calc(100% - 1.4rem) 17.284%, calc(100% - 1.624rem) 17.975%, calc(100% - 2.016rem) 18.667%, calc(100% - 1.624rem) 19.358%, calc(100% - 1.344rem) 20.049%, calc(100% - 1.12rem) 20.741%, calc(100% - 0.952rem) 21.432%, calc(100% - 0.784rem) 22.123%, calc(100% - 0.616rem) 22.815%, calc(100% - 0.56rem) 23.506%, calc(100% - 0.56rem) 24.198%, calc(100% - 0.56rem) 24.889%, calc(100% - 0.56rem) 25.58%, calc(100% - 0.56rem) 26.272%, calc(100% - 0.616rem) 26.963%, calc(100% - 0.672rem) 27.654%, calc(100% - 0.672rem) 28.346%, calc(100% - 0.728rem) 29.037%, calc(100% - 0.784rem) 29.728%, calc(100% - 0.84rem) 30.42%, calc(100% - 0.896rem) 31.111%, calc(100% - 0.952rem) 31.802%, calc(100% - 1.008rem) 32.494%, calc(100% - 1.064rem) 33.185%, calc(100% - 1.12rem) 33.877%, calc(100% - 1.176rem) 34.568%, calc(100% - 1.232rem) 35.259%, calc(100% - 1.288rem) 35.951%, calc(100% - 1.344rem) 36.642%, calc(100% - 1.4rem) 37.333%, calc(100% - 1.456rem) 38.025%, calc(100% - 1.512rem) 38.716%, calc(100% - 1.624rem) 39.407%, calc(100% - 1.68rem) 40.099%, calc(100% - 1.792rem) 40.79%, calc(100% - 1.848rem) 41.481%, calc(100% - 1.736rem) 42.173%, calc(100% - 1.624rem) 42.864%, calc(100% - 1.512rem) 43.556%, calc(100% - 1.344rem) 44.247%, calc(100% - 1.176rem) 44.938%, calc(100% - 1.008rem) 45.63%, calc(100% - 0.728rem) 46.321%, calc(100% - 0.392rem) 47.012%, calc(100% - 0.056rem) 47.704%, calc(100% - 0.168rem) 48.395%, calc(100% - 0rem) 49.086%, calc(100% - 0.168rem) 49.778%, calc(100% - 0.056rem) 50.469%, calc(100% - 0.168rem) 51.16%, calc(100% - 0.336rem) 51.852%, calc(100% - 0.448rem) 52.543%, calc(100% - 0.504rem) 53.235%, calc(100% - 0.392rem) 53.926%, calc(100% - 0.56rem) 54.617%, calc(100% - 0.448rem) 55.309%, calc(100% - 0.56rem) 56%, calc(100% - 0.728rem) 56.691%, calc(100% - 0.84rem) 57.383%, calc(100% - 0.952rem) 58.074%, calc(100% - 1.12rem) 58.765%, calc(100% - 1.232rem) 59.457%, calc(100% - 1.344rem) 60.148%, calc(100% - 1.456rem) 60.84%, calc(100% - 1.568rem) 61.531%, calc(100% - 1.68rem) 62.222%, calc(100% - 1.792rem) 62.914%, calc(100% - 1.904rem) 63.605%, calc(100% - 2.016rem) 64.296%, calc(100% - 2.016rem) 64.988%, calc(100% - 1.848rem) 65.679%, calc(100% - 1.68rem) 66.37%, calc(100% - 1.568rem) 67.062%, calc(100% - 1.512rem) 67.753%, calc(100% - 1.4rem) 68.444%, calc(100% - 1.344rem) 69.136%, calc(100% - 1.288rem) 69.827%, calc(100% - 1.232rem) 70.519%, calc(100% - 1.176rem) 71.21%, calc(100% - 1.12rem) 71.901%, calc(100% - 1.064rem) 72.593%, calc(100% - 1.064rem) 73.284%, calc(100% - 1.008rem) 73.975%, calc(100% - 1.064rem) 74.667%, calc(100% - 1.008rem) 75.358%, calc(100% - 1.064rem) 76.049%, calc(100% - 1.008rem) 76.741%, calc(100% - 1.232rem) 77.432%, calc(100% - 1.456rem) 78.123%, calc(100% - 1.4rem) 78.815%, calc(100% - 1.456rem) 79.506%, calc(100% - 1.4rem) 80.198%, calc(100% - 1.456rem) 80.889%, calc(100% - 1.4rem) 81.58%, calc(100% - 1.624rem) 82.272%, calc(100% - 2.016rem) 82.963%, calc(100% - 1.624rem) 83.654%, calc(100% - 1.344rem) 84.346%, calc(100% - 1.12rem) 85.037%, calc(100% - 0.952rem) 85.728%, calc(100% - 0.784rem) 86.42%, calc(100% - 0.616rem) 87.111%, calc(100% - 0.56rem) 87.802%, calc(100% - 0.56rem) 88.494%, calc(100% - 0.56rem) 89.185%, calc(100% - 0.56rem) 89.877%, calc(100% - 0.56rem) 90.568%, calc(100% - 0.616rem) 91.259%, calc(100% - 0.672rem) 91.951%, calc(100% - 0.672rem) 92.642%, calc(100% - 0.728rem) 93.333%, calc(100% - 0.784rem) 94.025%, calc(100% - 0.84rem) 94.716%, calc(100% - 0.896rem) 95.407%, calc(100% - 0.952rem) 96.099%, calc(100% - 1.008rem) 96.79%, calc(100% - 1.064rem) 97.481%, calc(100% - 1.12rem) 98.173%, calc(100% - 1.176rem) 98.864%, calc(100% - 1.232rem) 99.556%, calc(100% - 1.232rem) 100%, 0.392rem 100%, 0.392rem 99.556%, 0.504rem 98.864%, 0.448rem 98.173%, 0.336rem 97.481%, 0.168rem 96.79%, 0.056rem 96.099%, 0.168rem 95.407%, 0rem 94.716%, 0.168rem 94.025%, 0.056rem 93.333%, 0.392rem 92.642%, 0.728rem 91.951%, 1.008rem 91.259%, 1.176rem 90.568%, 1.344rem 89.877%, 1.512rem 89.185%, 1.624rem 88.494%, 1.736rem 87.802%, 1.848rem 87.111%, 1.792rem 86.42%, 1.68rem 85.728%, 1.624rem 85.037%, 1.512rem 84.346%, 1.456rem 83.654%, 1.4rem 82.963%, 1.344rem 82.272%, 1.288rem 81.58%, 1.232rem 80.889%, 1.176rem 80.198%, 1.12rem 79.506%, 1.064rem 78.815%, 1.008rem 78.123%, 0.952rem 77.432%, 0.896rem 76.741%, 0.84rem 76.049%, 0.784rem 75.358%, 0.728rem 74.667%, 0.672rem 73.975%, 0.672rem 73.284%, 0.616rem 72.593%, 0.56rem 71.901%, 0.56rem 71.21%, 0.56rem 70.519%, 0.56rem 69.827%, 0.56rem 69.136%, 0.616rem 68.444%, 0.784rem 67.753%, 0.952rem 67.062%, 1.12rem 66.37%, 1.344rem 65.679%, 1.624rem 64.988%, 2.016rem 64.296%, 1.624rem 63.605%, 1.4rem 62.914%, 1.456rem 62.222%, 1.4rem 61.531%, 1.456rem 60.84%, 1.4rem 60.148%, 1.456rem 59.457%, 1.232rem 58.765%, 1.008rem 58.074%, 1.064rem 57.383%, 1.008rem 56.691%, 1.064rem 56%, 1.008rem 55.309%, 1.064rem 54.617%, 1.064rem 53.926%, 1.12rem 53.235%, 1.176rem 52.543%, 1.232rem 51.852%, 1.288rem 51.16%, 1.344rem 50.469%, 1.4rem 49.778%, 1.512rem 49.086%, 1.568rem 48.395%, 1.68rem 47.704%, 1.848rem 47.012%, 2.016rem 46.321%, 2.016rem 45.63%, 1.904rem 44.938%, 1.792rem 44.247%, 1.68rem 43.556%, 1.568rem 42.864%, 1.456rem 42.173%, 1.344rem 41.481%, 1.232rem 40.79%, 1.12rem 40.099%, 0.952rem 39.407%, 0.84rem 38.716%, 0.728rem 38.025%, 0.56rem 37.333%, 0.448rem 36.642%, 0.56rem 35.951%, 0.392rem 35.259%, 0.504rem 34.568%, 0.448rem 33.877%, 0.336rem 33.185%, 0.168rem 32.494%, 0.056rem 31.802%, 0.168rem 31.111%, 0rem 30.42%, 0.168rem 29.728%, 0.056rem 29.037%, 0.392rem 28.346%, 0.728rem 27.654%, 1.008rem 26.963%, 1.176rem 26.272%, 1.344rem 25.58%, 1.512rem 24.889%, 1.624rem 24.198%, 1.736rem 23.506%, 1.848rem 22.815%, 1.792rem 22.123%, 1.68rem 21.432%, 1.624rem 20.741%, 1.512rem 20.049%, 1.456rem 19.358%, 1.4rem 18.667%, 1.344rem 17.975%, 1.288rem 17.284%, 1.232rem 16.593%, 1.176rem 15.901%, 1.12rem 15.21%, 1.064rem 14.519%, 1.008rem 13.827%, 0.952rem 13.136%, 0.896rem 12.444%, 0.84rem 11.753%, 0.784rem 11.062%, 0.728rem 10.37%, 0.672rem 9.679%, 0.672rem 8.988%, 0.616rem 8.296%, 0.56rem 7.605%, 0.56rem 6.914%, 0.56rem 6.222%, 0.56rem 5.531%, 0.56rem 4.84%, 0.616rem 4.148%, 0.784rem 3.457%, 0.952rem 2.765%, 1.12rem 2.074%, 1.344rem 1.383%, 1.624rem 0.691%, 2.016rem 0%); }
-  .game-card strong { font-size: 1.3125rem; }
   .main-page-content h1, .three-d-page h1 { font-size: clamp(1.75rem, 10vw, 3.25rem); }
   .main-page-content .page-intro { max-width: 100%; }
   .game-placeholder { min-height: 50svh; }
@@ -1218,18 +868,14 @@ button { cursor: pointer; }
   .main-feature-links { grid-template-columns: 1fr; gap: 1rem; }
   .feature-orbit { --orbit-position-transform: none; position: relative; top: auto; left: auto; grid-column: 1; justify-self: center; margin: 0.25rem auto; }
   .main-feature-links .three-d-link, .anime-updates-link { width: 100%; justify-self: stretch; }
-  .main-feature-links .three-d-link:not(.anime-updates-link),
-  .main-feature-links .anime-updates-link { -webkit-mask-image: none; mask-image: none; }
+  .main-feature-links .three-d-link:not(.anime-updates-link), .main-feature-links .anime-updates-link { -webkit-mask-image: none; mask-image: none; }
   .three-d-link { justify-content: center; text-align: center; }
   .chat-overlay { right: 1rem; bottom: 1rem; width: calc(100vw - 2rem); }
-  .page-back-link { margin-bottom: 3.25rem; }
 }
-
 
 /* ================================================================
    ACCESSIBILITY + VISUAL POLISH
-   These are additive overrides. All original themes, background layers,
-   overlays, keyframes, responsive rules, and component behavior remain.
+   Additive overrides on top of the base styles above.
    ================================================================ */
 
 .app-shell {
@@ -1262,22 +908,17 @@ button { cursor: pointer; }
   text-shadow: none;
 }
 
-.app-shell .main-page-content .page-intro a:hover,
-.app-shell .main-page-content .page-intro a:focus-visible {
+.app-shell .main-page-content .page-intro a:hover, .app-shell .main-page-content .page-intro a:focus-visible {
   color: var(--ink);
   text-decoration-thickness: 3px;
 }
 
 /* Theme-aware headings; keep the pixel style but improve contrast. */
-.app-shell .main-page-content h1,
-.app-shell .main-page-content h2,
-.app-shell .main-page-content h3 {
+.app-shell .main-page-content h1, .app-shell .main-page-content h2, .app-shell .main-page-content h3 {
   color: var(--cream);
   overflow-wrap: anywhere;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
-
-/* (violet theme: titles use the normal light heading colour, the old dark-on-dark override is gone) */
 
 /* About / FAQ / technical-details accordions. */
 .app-shell .about-page {
@@ -1294,16 +935,13 @@ button { cursor: pointer; }
   transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
 }
 
-.app-shell .about-page > summary:hover,
-.app-shell .about-page > summary:focus-visible {
+.app-shell .about-page > summary:hover, .app-shell .about-page > summary:focus-visible {
   color: var(--blue);
   background: color-mix(in srgb, var(--panel) 82%, transparent);
   border-color: var(--line);
 }
 
-.app-shell .about-page > summary:focus-visible,
-.app-shell a:focus-visible,
-.app-shell button:focus-visible {
+.app-shell .about-page > summary:focus-visible, .app-shell a:focus-visible, .app-shell button:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 3px;
 }
@@ -1328,33 +966,13 @@ button { cursor: pointer; }
   text-shadow: none;
 }
 
-.app-shell .about-page p,
-.app-shell .faq-item,
-.app-shell .about-page li {
+.app-shell .about-page p, .app-shell .faq-item, .app-shell .about-page li {
   color: var(--ink);
   line-height: 1.8;
 }
 
-/* (violet theme: the section headings and open boxes follow the normal dark style now) */
-
-/* Cards have a clear edge without losing their theme. */
-.app-shell .game-card {
-  border: 1px solid color-mix(in srgb, var(--line) 82%, transparent);
-  box-shadow: 0 0.45rem 0 color-mix(in srgb, var(--coral-dark) 22%, transparent),
-              0 0.65rem 1.5rem rgba(0, 0, 0, 0.16);
-  transition: box-shadow 180ms ease, border-color 180ms ease, transform 180ms ease;
-}
-
-.app-shell .game-card:hover,
-.app-shell .game-card:focus-visible {
-  border-color: var(--blue);
-  box-shadow: 0 0.25rem 0 color-mix(in srgb, var(--coral-dark) 28%, transparent),
-              0 0.9rem 1.8rem rgba(0, 0, 0, 0.22);
-}
-
 /* Preserve the chat widget's design while improving its glass effect. */
-.app-shell .chat-overlay .chat-launcher,
-.app-shell .chat-overlay .chat-window {
+.app-shell .chat-overlay .chat-launcher, .app-shell .chat-overlay .chat-window {
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
@@ -1363,16 +981,12 @@ button { cursor: pointer; }
   text-shadow: none;
 }
 
-.app-shell a,
-.app-shell button,
-.app-shell summary {
+.app-shell a, .app-shell button, .app-shell summary {
   -webkit-tap-highlight-color: transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-shell *,
-  .app-shell *::before,
-  .app-shell *::after {
+  .app-shell *, .app-shell *::before, .app-shell *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -1388,7 +1002,7 @@ button { cursor: pointer; }
 /* ---------- motion kept ON even when Windows "animation effects" are off ----------
    The rule above switches every animation inside .app-shell off when the browser reports "reduce motion"
    (only .feature-orbit is exempt). The owner has that Windows setting off but wants the new motion anyway:
-   page enter, rising sparks, scroll reveals and the game-card hover. These win over the rule above because
+   page enter, rising sparks, scroll reveals and the shard-card hover. These win over the rule above because
    they are more specific. To respect the Windows setting again, delete this whole block. */
 @media (prefers-reduced-motion: reduce) {
   .app-shell .route-transition {
@@ -1396,8 +1010,7 @@ button { cursor: pointer; }
     animation-duration: 900ms !important;
   }
 
-  .app-shell .route-transition > main:not(.AppMainMenu) > *,
-  .app-shell .route-transition > .AppMainMenu > .main-page-content > * {
+  .app-shell .route-transition > main:not(.AppMainMenu) > *, .app-shell .route-transition > .AppMainMenu > .main-page-content > * {
     animation-duration: 900ms !important;
   }
 
@@ -1406,12 +1019,9 @@ button { cursor: pointer; }
     animation-iteration-count: infinite !important;
   }
 
-  .app-shell .shard-sparks,
-  .app-shell .shard-card,
-  .app-shell .shard-info::before { transition-duration: 220ms !important; }
+  .app-shell .shard-sparks, .app-shell .shard-card, .app-shell .shard-info::before { transition-duration: 220ms !important; }
 
-  .app-shell .shard-arrow,
-  .app-shell .shard-arrow::before { transition-duration: 180ms !important; }
+  .app-shell .shard-arrow, .app-shell .shard-arrow::before { transition-duration: 180ms !important; }
 
   .app-shell .reveal { transition-duration: 600ms !important; }
 
@@ -1429,17 +1039,11 @@ button { cursor: pointer; }
   }
 }
 
-
-/* (violet theme: the section heading chips use the normal theme chip below, built from the theme colours) */
-
-/* (violet theme: the open About / FAQ boxes use the normal dark style, light text on a dark panel) */
-
 /* ================================================================
    SECTION HEADINGS (About / FAQ / Technical Details)
    Every theme: a solid chip with slanted ends, filled with a dark shade of the theme's own colour.
    ================================================================ */
-.app-shell .about-page > summary,
-.app-shell .about-page[open] > summary {
+.app-shell .about-page > summary, .app-shell .about-page[open] > summary {
   display: block;
   width: fit-content;
   max-width: 100%;
@@ -1457,10 +1061,7 @@ button { cursor: pointer; }
   mask-image: none !important;
 }
 
-.app-shell .about-page > summary:hover,
-.app-shell .about-page > summary:focus-visible,
-.app-shell .about-page[open] > summary:hover,
-.app-shell .about-page[open] > summary:focus-visible {
+.app-shell .about-page > summary:hover, .app-shell .about-page > summary:focus-visible, .app-shell .about-page[open] > summary:hover, .app-shell .about-page[open] > summary:focus-visible {
   color: #fff !important;
   background: var(--coral-dark) !important;
   border-color: transparent !important;
@@ -1479,20 +1080,7 @@ button { cursor: pointer; }
    - Top and bottom stay straight on purpose, so rows line up and text is never cut.
    ================================================================ */
 
-.intro-skip,
-.game-placeholder,
-.error-panel,
-.chat-theme-picker,
-.chat-overlay .chat-launcher,
-.chat-overlay .chat-window,
-.app-shell .main-page-content::before,
-.app-shell .main-page-content .page-intro,
-.app-shell[data-theme="light-blue"] .main-page-content .page-intro,
-.app-shell .about-page[open],
-.app-shell[data-theme="light-blue"] .about-page[open],
-.three-d-link,
-.project-link,
-.anime-search
+.intro-skip, .game-placeholder, .error-panel, .chat-overlay .chat-launcher, .chat-overlay .chat-window, .app-shell .main-page-content::before, .app-shell .main-page-content .page-intro, .app-shell .about-page[open], .three-d-link, .project-link, .anime-search
 {
   border-left-width: 0 !important;   /* a border would be cut into odd pieces by the torn edge */
   border-right-width: 0 !important;
@@ -1508,22 +1096,10 @@ button { cursor: pointer; }
 }
 
 /* left-aligned text boxes get extra side padding, so the deepest tears never cut into the words */
-.app-shell .main-page-content .page-intro,
-.app-shell[data-theme="light-blue"] .main-page-content .page-intro,
-.app-shell .about-page[open],
-.app-shell[data-theme="light-blue"] .about-page[open],
-.game-placeholder,
-.error-panel,
-.dice-card { padding-inline: 2.1rem !important; }
+.app-shell .main-page-content .page-intro, .app-shell .about-page[open], .game-placeholder, .error-panel, .dice-card { padding-inline: 2.1rem !important; }
 
 @media (max-width: 43.75rem) {
-  .app-shell .main-page-content .page-intro,
-  .app-shell[data-theme="light-blue"] .main-page-content .page-intro,
-  .app-shell .about-page[open],
-  .app-shell[data-theme="light-blue"] .about-page[open],
-  .game-placeholder,
-  .error-panel,
-  .dice-card { padding-inline: 2.2rem !important; }
+  .app-shell .main-page-content .page-intro, .app-shell .about-page[open], .game-placeholder, .error-panel, .dice-card { padding-inline: 2.2rem !important; }
 }
 
 /* the two big buttons already have a round notch mask (for the orbit), so they get their torn edge from clip-path instead */
@@ -1537,82 +1113,8 @@ button { cursor: pointer; }
   mask-repeat: no-repeat;
 }
 
-/* violet theme: the small hint under the theme bar must be readable on any background */
-.app-shell[data-theme="light-blue"] .chat-theme-lock-hint { color: #f6e9ff; text-shadow: 0 1px 3px rgba(20, 0, 40, 0.95); }
-
-
 .turn-placeholder-message .loading-phrase {
   background-color: #e8e8e8;
   border-radius: 3px;
   padding: 0 2px;
-}
-
-/* ================================================================
-   GAME CARDS = SHATTERED GLASS
-   The three cards are pieces of one broken window: straight-edged shards, cracked along the same
-   lines (card 1 | card 2 | card 3), thin bright glass edges, a soft shine and a few hairline cracks.
-   - Shapes: the clip-path numbers below are x% y% corners of each shard. Move a number to change a crack.
-   - Glass see-through amount: the two "transparent" percentages in ::before (higher = more see-through).
-   ================================================================ */
-.app-shell .game-card {
-  border: 0;
-  box-shadow: none;
-  /* the bright 2px rim of the glass (what shows around the darker inside) */
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), var(--blue) 35%, rgba(255, 255, 255, 0.35) 60%, var(--blue) 100%);
-  filter: drop-shadow(0 0.5rem 0.9rem rgba(0, 0, 0, 0.45));
-}
-
-.app-shell .game-card::before {
-  inset: 0.125rem;
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.02) 38%, rgba(255, 255, 255, 0.1) 70%, rgba(255, 255, 255, 0.03) 100%),
-    color-mix(in srgb, var(--panel) 80%, transparent);
-}
-
-/* hairline cracks + a diagonal shine across each piece */
-.app-shell .game-card::after {
-  position: absolute;
-  z-index: -1;
-  inset: 0.125rem;
-  clip-path: inherit;
-  content: '';
-  pointer-events: none;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='white' stroke-opacity='.32' stroke-width='1'%3E%3Cpath vector-effect='non-scaling-stroke' d='M0 34 L20 41 L29 60 L54 66 L73 57 L100 70'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M20 41 L16 19 L33 0'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M29 60 L25 82 L37 100'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M73 57 L85 30 L100 17'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M54 66 L60 85 L56 100'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat,
-    linear-gradient(115deg, transparent 28%, rgba(255, 255, 255, 0.12) 36%, transparent 44%, transparent 62%, rgba(255, 255, 255, 0.07) 68%, transparent 74%);
-}
-
-.app-shell .game-card:nth-child(2)::after { transform: scaleX(-1); }
-
-.app-shell .game-card:hover,
-.app-shell .game-card:focus-visible {
-  background: linear-gradient(135deg, #fff, var(--blue) 45%, #fff 100%);
-  box-shadow: none;
-}
-
-.app-shell .game-card:hover::before,
-.app-shell .game-card:focus-visible::before {
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.05) 38%, rgba(255, 255, 255, 0.16) 70%, rgba(255, 255, 255, 0.05) 100%),
-    color-mix(in srgb, var(--panel-soft) 78%, transparent);
-}
-
-/* the three shards. Cracks run: card 1 | card 2 at about x=35%, card 2 | card 3 at about x=65%, with a hair of gap. */
-.app-shell .game-card:nth-child(1) {
-  clip-path: polygon(7.3% 0%, 84.8% 0%, 90.2% 20%, 82.9% 42%, 92.1% 64%, 86.3% 100%, 58.7% 100%, 44% 95%, 19.6% 100%, 1.2% 97%, 0% 70%, 3.9% 42%, 0% 18%);
-}
-
-.app-shell .game-card:nth-child(2) {
-  clip-path: polygon(13.7% 0%, 83.3% 0%, 78.9% 24%, 86.8% 48%, 80.7% 74%, 86.4% 100%, 59.6% 100%, 45.6% 94.5%, 29.2% 100%, 15.1% 100%, 20.7% 64%, 11.8% 42%, 18.8% 20%);
-}
-
-.app-shell .game-card:nth-child(3) {
-  clip-path: polygon(16.4% 0%, 91.4% 0%, 100% 24%, 95.6% 50%, 100% 74%, 98.8% 98%, 80.4% 100%, 60.9% 95%, 46.2% 100%, 19.6% 100%, 13.8% 74%, 20% 48%, 11.9% 24%);
-}
-
-/* phones: the cards are stacked, so each one is a single shard */
-@media (max-width: 43.75rem) {
-  .app-shell .game-card:nth-child(n) {
-    clip-path: polygon(4% 0%, 96% 0%, 100% 28%, 97.5% 55%, 100% 80%, 95% 100%, 5% 100%, 0% 72%, 2.5% 46%, 0% 20%);
-  }
 }

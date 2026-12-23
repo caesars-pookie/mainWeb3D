@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
-import { useProgression } from '../../store/progressionStore'
 import ChatBubbleButton from './ChatBubbleButton'
 import ChatWindow from './ChatWindow'
 import ChatHanger from './ChatHanger'
@@ -15,13 +14,12 @@ import '../../pages/profile/profile.css' // styles the Profile link below
 const CONFIRMATION_QUERY_PARAM = 'confirmed'
 const PENDING_OAUTH_PROVIDER_KEY = 'pending-oauth-signin-provider'
 
-function ChatOverlay({ theme, onThemeChange }) {
+function ChatOverlay() {
   const navigate = useNavigate()
   const { user } = useAuth()
   const [isOpen, setIsOpen] = useState(false)
   const [showSignInSuccess, setShowSignInSuccess] = useState(false)
   const [successMusic, setSuccessMusic] = useState({ playing: false, stop: null, keepVisibleFor: 0 })
-  const unlockSecretTheme = useProgression((state) => state.unlockSecretTheme)
   const [isSignInOpen, setIsSignInOpen] = useState(false)
   const [profile, setProfile] = useState(null)
   const previousUserIdRef = useRef(null)
@@ -143,7 +141,7 @@ function ChatOverlay({ theme, onThemeChange }) {
 
   return (
     <>
-      <div className="signin-theme-scope" data-signin-theme={theme}>
+      <div className="signin-theme-scope" data-signin-theme="jaws">
         {!user && (
           <button type="button" className="overlay-signin-btn" onClick={() => setIsSignInOpen(true)}>
             Sign In
@@ -197,30 +195,9 @@ function ChatOverlay({ theme, onThemeChange }) {
       </div>
 
       <aside className={`chat-overlay${isOpen ? ' chat-open' : ''}`}>
-        <div className="chat-theme-controls">
-          <div className="chat-theme-picker" role="group" aria-label="Background themes">
-            <button className="chat-theme-swatch" type="button" data-theme="ki" aria-label="Ki background" aria-pressed={theme === 'ki'} onClick={() => onThemeChange('ki')} />
-            <button className="chat-theme-swatch" type="button" data-theme="blue" aria-label="Blue background" aria-pressed={theme === 'blue'} onClick={() => onThemeChange('blue')} />
-            <button className="chat-theme-swatch" type="button" data-theme="light-blue" aria-label="Light blue background" aria-pressed={theme === 'light-blue'} onClick={() => onThemeChange('light-blue')} />
-            <button className="chat-theme-swatch" type="button" data-theme="crimson" aria-label="Crimson background" aria-pressed={theme === 'crimson'} onClick={() => onThemeChange('crimson')} />
-            <button className="chat-theme-swatch" type="button" data-theme="gold" aria-label="Gold background" aria-pressed={theme === 'gold'} onClick={() => onThemeChange('gold')} />
-            <button className="chat-theme-swatch" type="button" data-theme="jade" aria-label="Jade background" aria-pressed={theme === 'jade'} onClick={() => onThemeChange('jade')} />
-            <button className="chat-theme-swatch" type="button" data-theme="jaws" aria-label="Jaws background" aria-pressed={theme === 'jaws'} onClick={() => onThemeChange('jaws')} />
-            <button
-              className="chat-theme-swatch chat-theme-swatch--secret"
-              type="button"
-              data-theme="secret"
-              aria-label="Secret background"
-              aria-pressed={theme === 'secret'}
-              title="Secret background"
-              onClick={() => onThemeChange('secret')}
-            />
-          </div>
-        </div>
         {isOpen ? (
           <ChatWindow
             onClose={() => setIsOpen(false)}
-            onUnlockTheme={unlockSecretTheme}
             userId={userId}
             onRequireSignIn={() => setIsSignInOpen(true)}
           />

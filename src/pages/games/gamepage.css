@@ -1,8 +1,7 @@
 /* ================================================================
    GAME PAGE  (page layout + game box + Unity embed + comments)
    Everything here uses the theme variables set on .app-shell[data-theme]
-   in App.css (--ink, --panel, --coral, --blue ...), so it follows every
-   theme change automatically.
+   in App.css and theme-ellen.css (--ink, --panel, --coral, --blue ...).
    Needs from App.css: the :root variables, including the torn-edge
    ones (--torn-image, --torn-size, --torn-pos, --torn-repeat).
    ================================================================ */
@@ -105,11 +104,6 @@
   background: color-mix(in srgb, var(--blue) 80%, var(--cream));
   transform: translateY(-0.1875rem);
   box-shadow: inset 0 -0.625rem 0 var(--btn-depth);
-}
-
-/* violet theme: buttons use black text */
-.app-shell[data-theme="light-blue"] .game-page button {
-  color: #000;
 }
 
 /* ---------- comments ---------- */
@@ -248,7 +242,7 @@
 }
 
 /* Small buttons for the comment section.
-   They must beat the big 3D ".game-page button" rules above, including the violet theme one,
+   They must beat the big 3D ".game-page button" rules above,
    so they are written with the same weight and placed after them. */
 .app-shell :is(.game-page, .main-panel) .comments button {
   margin: 0;

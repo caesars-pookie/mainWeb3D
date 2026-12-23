@@ -12,7 +12,7 @@ const MAX_HISTORY_MESSAGES = 10
 //   https://ellenbot-backend.<your-subdomain>.workers.dev
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
 
-// What the chat answer can ask the page to do (for example change the theme).
+// What the chat answer can ask the page to do.
 export interface ChatFunctionCall {
   name: string
   args?: Record<string, unknown>
