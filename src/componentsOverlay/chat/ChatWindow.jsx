@@ -148,7 +148,12 @@ function ChatWindow({ onClose, userId, onRequireSignIn }) {
       return
     }
 
-    if (isCommand && ANIMATION_NAMES.includes(animationName) && threeDUnlocked) {
+    if (isCommand && ANIMATION_NAMES.includes(animationName)) {
+      if (!threeDUnlocked) {
+        commandFx({ title: 'ACCESS DENIED', subtitle: '3D LOCKED', hue: 0 })
+        setMessages((current) => [...current, localReply('Complete any game first, or type /unlock3D.', 'locked')])
+        return
+      }
       if (!onModelPage) {
         commandFx({ title: 'ACCESS DENIED', subtitle: 'OPEN A 3D MODEL FIRST', hue: 0 })
         setMessages((current) => [...current, localReply('Open a 3D model page first, then try that again.', 'no-model')])
@@ -160,9 +165,9 @@ function ChatWindow({ onClose, userId, onRequireSignIn }) {
       return
     }
 
-    if (isCommand && !threeDUnlocked) {
-      commandFx({ title: 'ACCESS DENIED', subtitle: '3D LOCKED', hue: 0 })
-      setMessages((current) => [...current, localReply('Complete any game first, or type /unlock3D.', 'locked')])
+    if (isCommand) {
+      commandFx({ title: 'NONEXISTENT COMMAND', subtitle: `${command.toUpperCase()} DOES NOT EXIST`, hue: 0 })
+      setMessages((current) => [...current, localReply(`Nonexistent command: ${command}.`, 'unknown-command')])
       return
     }
 
@@ -177,10 +182,8 @@ function ChatWindow({ onClose, userId, onRequireSignIn }) {
       message: '',
       sender: 'ellenBot',
       id: replyId,
-      local: isCommand,
     }])
     setIsSending(true)
-    if (isCommand) commandFx({ title: 'COMMAND SENT', subtitle: command.toUpperCase(), command })
 
     try {
       const response = await askGemini(messageText, history, (token) => {
