@@ -326,14 +326,6 @@
 }
 .app-shell[data-theme="jaws"] .dice-panel.is-open .dice-card-wrap { opacity: 1; transform: none; }
 
-.app-shell[data-theme="jaws"] .dice-panel.is-open .die-slot {
-  animation: die-pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
-}
-.app-shell[data-theme="jaws"] .dice-panel.is-open .die-slot-2 { animation-delay: 80ms !important; }
-.app-shell[data-theme="jaws"] .dice-panel.is-open .die-slot-3 { animation-delay: 160ms !important; }
-.app-shell[data-theme="jaws"] .dice-panel.is-open .die-slot-4 { animation-delay: 240ms !important; }
-.app-shell[data-theme="jaws"] .dice-panel.is-open .die-slot-5 { animation-delay: 320ms !important; }
-
 /* diamonds: white, gently pulsing; spin and fill when the box opens */
 .app-shell[data-theme="jaws"] .dice-diamond {
   border-color: #fff;
@@ -350,6 +342,13 @@
   from { opacity: 0; scale: 0.3; rotate: -90deg; }
   to { opacity: 1; scale: 1; rotate: 0deg; }
 }
+.app-shell[data-theme="jaws"] .dice-panel.is-open .die-slot {
+  animation: die-pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+}
+.app-shell[data-theme="jaws"] .dice-panel.is-open .die-slot-2 { animation-delay: 80ms !important; }
+.app-shell[data-theme="jaws"] .dice-panel.is-open .die-slot-3 { animation-delay: 160ms !important; }
+.app-shell[data-theme="jaws"] .dice-panel.is-open .die-slot-4 { animation-delay: 240ms !important; }
+.app-shell[data-theme="jaws"] .dice-panel.is-open .die-slot-5 { animation-delay: 320ms !important; }
 @keyframes diamond-glow {
   50% { box-shadow: 0 0 0.8rem 0.15rem #ff4d61; }
 }
@@ -374,13 +373,6 @@
   transition: rotate 1300ms cubic-bezier(0.34, 1.56, 0.64, 1) !important;
 }
 .app-shell[data-theme="jaws"] .about-page[open] > summary::after { rotate: 180deg; }
-.app-shell[data-theme="jaws"] .about-page[open] > :not(summary) {
-  animation: drop-in 1400ms cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
-}
-@keyframes drop-in {
-  from { opacity: 0; translate: 0 -1.25rem; }
-  to { opacity: 1; translate: 0 0; }
-}
 /* smooth height, open AND close (browsers without it just skip this) */
 .app-shell[data-theme="jaws"] .about-page { interpolate-size: allow-keywords; }
 .app-shell[data-theme="jaws"] .about-page::details-content {
@@ -390,14 +382,7 @@
 }
 .app-shell[data-theme="jaws"] .about-page[open]::details-content { height: auto; }
 
-/* ---- every page change: new page drops in with a bounce ----
-   "backwards" leaves no transform behind, so fixed things inside a page stay fixed. */
-.app-shell[data-theme="jaws"] .route-transition {
-  animation: page-in 1300ms cubic-bezier(0.34, 1.4, 0.64, 1) backwards !important;
-}
-@keyframes page-in {
-  from { opacity: 0; translate: 0 -2.5rem; scale: 0.97; }
-  to { opacity: 1; translate: 0 0; scale: 1; }
-}
+/* page changes are animated by GSAP (shared/EllenMotion.jsx), so no CSS animation here */
+.app-shell[data-theme="jaws"] .route-transition { animation: none !important; }
 
 

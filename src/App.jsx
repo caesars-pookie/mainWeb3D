@@ -9,6 +9,7 @@ import ErrorBoundary from './shared/ErrorBoundary'
 import TurnPlaceholder from './shared/TurnPlaceholder'
 import './App.css'
 import './theme-ellen.css'
+import EllenMotion from './shared/EllenMotion'
 import Unlock3DEffect from './shared/Unlock3DEffect'
 
 const MainPage = lazy(() => import('./pages/MainPage'))
@@ -73,6 +74,7 @@ function AppContent() {
             <Route path="/mods" element={<ErrorBoundary><ModsPage /></ErrorBoundary>} />
             <Route path="*" element={<ErrorBoundary><MainPage /></ErrorBoundary>} />
           </Routes>
+          <EllenMotion />
         </Suspense>
       </div>
 
