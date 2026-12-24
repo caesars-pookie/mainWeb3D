@@ -46,6 +46,9 @@ function MenuScreen() {
   return (
     <main className="AppMainMenu">
       <section className="main-panel main-page-content" aria-labelledby="main-page-title">
+        <div className="slab-blood" aria-hidden="true">
+          <i /><i /><i /><i /><i /><i /><i /><i /><i />
+        </div>
         <div className="title-with-hanger">
           <Hanger className="hanger--sit" src="/hang/ellen.webp" />
           <h1 id="main-page-title">NomNom....?? Main</h1>

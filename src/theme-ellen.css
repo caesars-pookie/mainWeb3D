@@ -28,6 +28,8 @@
   /* gothic steel border rails (pixel art, same width/height each) */
   --rail-w: 2.5rem;
   --rail-h: 13.75rem;
+  --rail-cap: 13.75rem;
+  --rail-tile: 13.75rem;
 }
 
 /* crimson, two grey slashes, thin diamond lattice */
@@ -239,13 +241,61 @@
 
 /* ---- layout pass: one calm surface, clear sections, one main action ---- */
 
-/* dark page slab with the old torn edges; pure black so the crimson bg stops at the tear */
+/* dark page slab with the old torn edges; pure black so the crimson bg stops at the tear.
+   Horizontal gothic rails + blood sit on the top and bottom edges, like the fixed side rails. */
 .app-shell[data-theme="jaws"] .main-page-content::before {
-  background: #000;
-  border-top: 0.4rem solid #d81e38;
+  background-color: #000;
+  background-image:
+    url('/frame/rail-h-cap-left.svg'), url('/frame/rail-h-cap-right.svg'), url('/frame/rail-h-tile.svg'),
+    url('/frame/rail-h-cap-left-bottom.svg'), url('/frame/rail-h-cap-right-bottom.svg'), url('/frame/rail-h-tile-bottom.svg');
+  background-position: left top, right top, left top, left bottom, right bottom, left bottom;
+  background-size:
+    var(--rail-cap) var(--rail-w), var(--rail-cap) var(--rail-w), var(--rail-tile) var(--rail-w),
+    var(--rail-cap) var(--rail-w), var(--rail-cap) var(--rail-w), var(--rail-tile) var(--rail-w);
+  background-repeat: no-repeat, no-repeat, repeat-x, no-repeat, no-repeat, repeat-x;
+  border-top: 0;
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+
+/* pixel blood drops falling from the top rail and vanishing (bottom rail keeps only stains) */
+.app-shell[data-theme="jaws"] .slab-blood {
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  z-index: 2;
+  width: min(88vw, calc(100% + 18rem));
+  overflow: hidden;
+  /* own property, so the page-enter transform animation can't clobber the centering */
+  translate: -50% 0;
+  pointer-events: none;
+}
+.app-shell[data-theme="jaws"] .slab-blood i {
+  position: absolute;
+  top: calc(var(--rail-w) * 0.5);
+  left: var(--x);
+  display: block;
+  width: var(--w, 0.5rem);
+  height: var(--h, 0.78rem);
+  background: url('/frame/blood-drop.svg') center / contain no-repeat;
+  opacity: 0;
+  animation: slab-blood-fall var(--dur, 2.8s) steps(10, end) var(--delay, 0s) infinite;
+}
+.app-shell[data-theme="jaws"] .slab-blood i:nth-child(1) { --x: 6%; --fall: 4.4rem; --dur: 2.7s; --delay: -0.4s; }
+.app-shell[data-theme="jaws"] .slab-blood i:nth-child(2) { --x: 14%; --fall: 6.2rem; --dur: 3.4s; --delay: -2.1s; --w: 0.42rem; --h: 0.66rem; }
+.app-shell[data-theme="jaws"] .slab-blood i:nth-child(3) { --x: 27%; --fall: 5.2rem; --dur: 2.9s; --delay: -1.2s; }
+.app-shell[data-theme="jaws"] .slab-blood i:nth-child(4) { --x: 38%; --fall: 3.8rem; --dur: 2.4s; --delay: -1.9s; --w: 0.38rem; --h: 0.6rem; }
+.app-shell[data-theme="jaws"] .slab-blood i:nth-child(5) { --x: 51%; --fall: 6.6rem; --dur: 3.6s; --delay: -0.8s; }
+.app-shell[data-theme="jaws"] .slab-blood i:nth-child(6) { --x: 63%; --fall: 4.8rem; --dur: 2.6s; --delay: -2.5s; --w: 0.44rem; --h: 0.7rem; }
+.app-shell[data-theme="jaws"] .slab-blood i:nth-child(7) { --x: 72%; --fall: 5.8rem; --dur: 3.1s; --delay: -1.5s; }
+.app-shell[data-theme="jaws"] .slab-blood i:nth-child(8) { --x: 85%; --fall: 4rem; --dur: 2.5s; --delay: -0.2s; --w: 0.4rem; --h: 0.62rem; }
+.app-shell[data-theme="jaws"] .slab-blood i:nth-child(9) { --x: 93%; --fall: 6rem; --dur: 3.3s; --delay: -2.8s; --w: 0.56rem; --h: 0.86rem; }
+@keyframes slab-blood-fall {
+  0% { transform: translateY(0); opacity: 0; }
+  10% { opacity: 1; }
+  82% { opacity: 1; }
+  100% { transform: translateY(var(--fall, 5rem)); opacity: 0; }
 }
 
 /* gothic silver rails along the left and right screen edges (pixel-art reference):
@@ -274,6 +324,8 @@
   .app-shell[data-theme="jaws"] {
     --rail-w: 1.75rem;
     --rail-h: 9.625rem;
+    --rail-cap: 5.5rem;
+    --rail-tile: 7.5rem;
   }
 }
 
