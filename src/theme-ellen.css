@@ -235,9 +235,9 @@
 
 /* ---- layout pass: one calm surface, clear sections, one main action ---- */
 
-/* solid dark page with the old torn edges */
+/* dark page slab with the old torn edges; translucent so the crimson background pattern shows through */
 .app-shell[data-theme="jaws"] .main-page-content::before {
-  background: #140a0d;
+  background: rgba(34, 12, 18, 0.6);
   border-top: 0.4rem solid #d81e38;
   box-shadow: none;
 }
