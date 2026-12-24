@@ -204,6 +204,7 @@ worker/
 
 public/
   assets/                  UI and character images
+  frame/                   Pixel-art steel border rails (jaws theme)
   hang/                    Ellen Joe theme images
   data/anime.json          Generated anime catalog
   dice_images/             Dice animation frames

@@ -24,6 +24,10 @@
   --ellen-chibi: url('/hang/cutie.png');
   --ellen-face: url('/hang/nomnom.png');
   --ellen-mad: url('/hang/disgusted-ellen.png');
+
+  /* gothic steel border rails (pixel art, same width/height each) */
+  --rail-w: 2.5rem;
+  --rail-h: 13.75rem;
 }
 
 /* crimson, two grey slashes, thin diamond lattice */
@@ -235,11 +239,42 @@
 
 /* ---- layout pass: one calm surface, clear sections, one main action ---- */
 
-/* dark page slab with the old torn edges; translucent so the crimson background pattern shows through */
+/* dark page slab with the old torn edges; pure black so the crimson bg stops at the tear */
 .app-shell[data-theme="jaws"] .main-page-content::before {
-  background: rgba(34, 12, 18, 0.6);
+  background: #000;
   border-top: 0.4rem solid #d81e38;
   box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* gothic silver rails along the left and right screen edges (pixel-art reference):
+   ornate caps at the four corners + a repeating shaft with diamond clusters */
+.app-shell[data-theme="jaws"]::before,
+.app-shell[data-theme="jaws"]::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background-repeat: no-repeat;
+}
+.app-shell[data-theme="jaws"]::before {
+  background-image: url('/frame/rail-cap.svg'), url('/frame/rail-cap.svg'), url('/frame/rail-tile.svg'), url('/frame/rail-tile.svg');
+  background-position: left top, right top, left top, right top;
+  background-size: var(--rail-w) var(--rail-h);
+  background-repeat: no-repeat, no-repeat, repeat-y, repeat-y;
+}
+.app-shell[data-theme="jaws"]::after {
+  background-image: url('/frame/rail-cap-bottom.svg'), url('/frame/rail-cap-bottom.svg');
+  background-position: left bottom, right bottom;
+  background-size: var(--rail-w) var(--rail-h);
+}
+@media (max-width: 43.75rem) {
+  .app-shell[data-theme="jaws"] {
+    --rail-w: 1.75rem;
+    --rail-h: 9.625rem;
+  }
 }
 
 /* section headings */
