@@ -7,13 +7,14 @@ gsap.registerPlugin(useGSAP)
 // Entrance and click animations for the whole site. Rendered next to <Routes>,
 // inside Suspense, so it runs once the lazy page really is on screen.
 export default function EllenMotion() {
-  const marker = useRef(null)
+  const marker = useRef<HTMLSpanElement>(null)
 
   useGSAP((_, contextSafe) => {
-    const page = marker.current.parentElement
+    const page = marker.current?.parentElement
+    if (!page) return
 
     // from() that cannot fight the CSS transitions, and leaves no inline styles behind
-    const enter = (timeline, selector, from, at) => {
+    const enter = (timeline: gsap.core.Timeline, selector: string, from: gsap.TweenVars, at: number) => {
       const items = page.querySelectorAll(selector)
       if (!items.length) return
       gsap.set(items, { transition: 'none' })
@@ -32,7 +33,8 @@ export default function EllenMotion() {
     enter(intro, '.main-feature-links > *, .project-link, .dice-toggle', { y: 40, stagger: 0.12 }, 1.1)
     enter(intro, '.about-page, .comments', { x: -50, stagger: 0.1 }, 1.4)
 
-    const onToggle = contextSafe(({ target }) => {
+    const onToggle = contextSafe!((event: Event) => {
+      const target = event.target as HTMLDetailsElement
       if (!target.matches?.('.about-page') || !target.open) return
       gsap.from(target.querySelectorAll(':scope > :not(summary)'), {
         autoAlpha: 0, y: -30, duration: 1.1, stagger: 0.15, ease: 'back.out(1.7)',

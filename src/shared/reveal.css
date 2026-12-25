@@ -1,4 +1,4 @@
-/* Scroll-in reveal, driven by shared/reveal.js. Only opacity and transform animate. */
+/* Scroll-in reveal, driven by shared/reveal.ts. Only opacity and transform animate. */
 .reveal {
   opacity: 0;
   transform: translateY(1.5rem);

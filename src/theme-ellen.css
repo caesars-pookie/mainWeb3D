@@ -1,5 +1,5 @@
 /* Ellen Joe theme: dark, crimson, white + bite marks.
-   Only touches the "jaws" theme. Delete this file and its import in App.jsx to undo. */
+   Only touches the "jaws" theme. Delete this file and its import in App.tsx to undo. */
 
 .app-shell[data-theme="jaws"] {
   --ink: #fbf7f8;
@@ -469,7 +469,7 @@
 }
 .app-shell[data-theme="jaws"] .about-page[open]::details-content { height: auto; }
 
-/* page changes are animated by GSAP (shared/EllenMotion.jsx), so no CSS animation here */
+/* page changes are animated by GSAP (shared/EllenMotion.tsx), so no CSS animation here */
 .app-shell[data-theme="jaws"] .route-transition { animation: none !important; }
 
 

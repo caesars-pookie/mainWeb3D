@@ -7,15 +7,15 @@ const INITIAL_POSITION = {
 }
 
 function CommentPostReaction() {
-  const videoRef = useRef(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
   const pointerPositionRef = useRef(INITIAL_POSITION)
-  const followTimerRef = useRef(null)
+  const followTimerRef = useRef<number | null>(null)
   const followUntilRef = useRef(0)
   const [position, setPosition] = useState(INITIAL_POSITION)
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
-    function handlePointerMove(event) {
+    function handlePointerMove(event: PointerEvent) {
       const nextPosition = { x: event.clientX, y: event.clientY }
       pointerPositionRef.current = nextPosition
       if (Date.now() < followUntilRef.current) setPosition(nextPosition)

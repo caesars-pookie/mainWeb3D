@@ -1,4 +1,21 @@
-export const GAMBLE_QUESTIONS = [
+export interface GambleStage {
+  prompt: string
+  choices: string[]
+}
+
+export interface GambleQuestion {
+  id: string
+  prompt?: string
+  choices?: string[]
+  correctIndex?: number
+  correctIndices?: number[]
+  answerType?: 'text'
+  correctAnswers?: string[]
+  unlimitedTime?: boolean
+  stages?: GambleStage[]
+}
+
+export const GAMBLE_QUESTIONS: GambleQuestion[] = [
   {
     id: 'nine-eleven-year',
     prompt: 'What year did 9/11/2001 happen?',
@@ -59,7 +76,7 @@ export const GAMBLE_QUESTIONS = [
   },
 ]
 
-export function getRandomGambleQuestion() {
+export function getRandomGambleQuestion(): GambleQuestion {
   const question = GAMBLE_QUESTIONS[Math.floor(Math.random() * GAMBLE_QUESTIONS.length)]
   if (question.stages) {
     return {

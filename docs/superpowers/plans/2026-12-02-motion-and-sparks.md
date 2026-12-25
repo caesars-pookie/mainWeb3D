@@ -36,7 +36,7 @@
 ### Task 1: Sparks and card wrapper
 
 **Files:**
-- Create: `src/pages/ShardSparks.jsx`
+- Create: `src/pages/ShardSparks.tsx`
 - Create: `src/pages/shardSparks.css`
 - Modify: `src/pages/MainPage.jsx` (the `gameDefinitions.map` block inside `.shard-grid`; remove `.shard-bits` span; add wrapper and sparks; import the new css)
 - Modify: `src/pages/gameShards.css`
@@ -52,7 +52,7 @@
 
 - [ ] **Step 3: Update `MainPage.jsx`.** Wrap each `<Link className="shard-card" key=…>` in `<div className="shard-cell" key={game.id}>` (move `key` to the wrapper), remove `<span className="shard-bits" …>`, and render `<ShardSparks />` after the Link. Import `./ShardSparks` and `./shardSparks.css`.
 
-- [ ] **Step 4: Implement `ShardSparks` in `src/pages/ShardSparks.jsx`.** A module-level constant `SPARKS` of 8 objects `{ x, size, delay, dur, drift }` with fixed values (no `Math.random`, so renders are stable), mapped to `<i style={{ '--x': …, '--size': …, '--delay': …, '--dur': …, '--drift': … }} />`. Spread `x` between 8% and 92%, `size` 0.2 to 0.4rem, `dur` 3.5 to 6s, negative `delay` values so sparks are already mid-flight on load.
+- [ ] **Step 4: Implement `ShardSparks` in `src/pages/ShardSparks.tsx`.** A module-level constant `SPARKS` of 8 objects `{ x, size, delay, dur, drift }` with fixed values (no `Math.random`, so renders are stable), mapped to `<i style={{ '--x': …, '--size': …, '--delay': …, '--dur': …, '--drift': … }} />`. Spread `x` between 8% and 92%, `size` 0.2 to 0.4rem, `dur` 3.5 to 6s, negative `delay` values so sparks are already mid-flight on load.
 
 - [ ] **Step 5: Implement `src/pages/shardSparks.css`.** `.shard-sparks` is `position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0.7; transition: opacity 220ms ease`. Each `i` is a small circle (`border-radius: 50%`) with `background: var(--shard-b)` and `box-shadow: 0 0 0.4rem var(--shard-a)`, positioned at `left: var(--x)`, starting near the bottom of the picture area, animated by one `@keyframes shard-spark-rise` (translateY up about 110% of the card height, translateX by `--drift`, opacity 0 → 1 → 0) using `var(--dur)` and `var(--delay)`, `infinite`, `linear`. `.shard-cell:hover .shard-sparks, .shard-cell:focus-within .shard-sparks { opacity: 1; }`. Inside `@media (prefers-reduced-motion: reduce)` set `.shard-sparks { display: none; }`. Only `transform` and `opacity` animate; add `will-change: transform, opacity` on `i`.
 
@@ -61,7 +61,7 @@
 - [ ] **Step 7: Commit**
 
 ```bash
-git add src/pages/ShardSparks.jsx src/pages/shardSparks.css src/pages/MainPage.jsx src/pages/gameShards.css
+git add src/pages/ShardSparks.tsx src/pages/shardSparks.css src/pages/MainPage.jsx src/pages/gameShards.css
 git commit -m "feat: replace diamond bits with rising sparks"
 ```
 
@@ -71,16 +71,16 @@ git commit -m "feat: replace diamond bits with rising sparks"
 
 **Files:**
 - Modify: the CSS file that defines `.route-transition` (find it by searching `src/*.css` and `src/**/*.css` for `route-transition`; most likely `src/index.css` or `src/App.css`)
-- Modify: `src/main.jsx` (check only; edit only if needed, see Step 1)
-- Modify: `src/App.jsx` (the `.home-link` Link)
+- Modify: `src/main.tsx` (check only; edit only if needed, see Step 1)
+- Modify: `src/App.tsx` (the `.home-link` Link)
 - Modify: `src/pages/MainPage.jsx` (`.shard-card`, `.three-d-link`, `.anime-updates-link`, `.project-link--secondary` Links)
-- Modify: `src/pages/anime/AnimeCard.jsx` (`.anime-card-link`)
+- Modify: `src/pages/anime/AnimeCard.tsx` (`.anime-card-link`)
 
 **Interfaces:**
 - Consumes: `.shard-cell` markup from Task 1 (only for the card Link location).
 - Produces: `viewTransition` prop on in-app `Link`s; CSS for `::view-transition-old(root)` and `::view-transition-new(root)`.
 
-- [ ] **Step 1: Check the router type in `src/main.jsx`.** Note whether it uses `BrowserRouter` or `createBrowserRouter` + `RouterProvider`. `viewTransition` on `Link` is guaranteed with a data router; with `BrowserRouter` it must be tested in Step 5. If it does not fire with `BrowserRouter`, switch only if the change is a few lines and keeps `AppContent` as the route tree; otherwise skip view transitions and keep Step 2 (CSS-only enter) as the whole feature, and tell the owner.
+- [ ] **Step 1: Check the router type in `src/main.tsx`.** Note whether it uses `BrowserRouter` or `createBrowserRouter` + `RouterProvider`. `viewTransition` on `Link` is guaranteed with a data router; with `BrowserRouter` it must be tested in Step 5. If it does not fire with `BrowserRouter`, switch only if the change is a few lines and keeps `AppContent` as the route tree; otherwise skip view transitions and keep Step 2 (CSS-only enter) as the whole feature, and tell the owner.
 
 - [ ] **Step 2: Improve the `.route-transition` enter animation.** Keyframes: opacity 0 → 1 and `translateY(0.75rem)` → 0, about 350ms `ease-out`. Keep it only on transform and opacity. Inside `@media (prefers-reduced-motion: reduce)` set `animation-duration: 1ms` (or `animation: none`).
 
@@ -102,13 +102,13 @@ git commit -m "feat: smoother page transitions"
 ### Task 3: Scroll reveal
 
 **Files:**
-- Create: `src/shared/reveal.js`
+- Create: `src/shared/reveal.ts`
 - Create: `src/shared/reveal.css`
 - Modify: `src/pages/MainPage.jsx`
-- Modify: `src/App.jsx` or `src/pages/MainPage.jsx` (import `../shared/reveal.css` once, where the first consumer is)
+- Modify: `src/App.tsx` or `src/pages/MainPage.jsx` (import `../shared/reveal.css` once, where the first consumer is)
 
 **Interfaces:**
-- Produces: `reveal(node: Element | null): void | (() => void)` in `src/shared/reveal.js`, used as `ref={reveal}`. It adds class `reveal` to the node, observes it with one shared `IntersectionObserver` (`threshold: 0.15`, `rootMargin: '0px 0px -8% 0px'`), adds `is-visible` the first time it intersects, then unobserves. It returns a cleanup that unobserves. If `IntersectionObserver` is undefined or `matchMedia('(prefers-reduced-motion: reduce)').matches`, it adds `reveal is-visible` immediately and returns nothing.
+- Produces: `reveal(node: Element | null): void | (() => void)` in `src/shared/reveal.ts`, used as `ref={reveal}`. It adds class `reveal` to the node, observes it with one shared `IntersectionObserver` (`threshold: 0.15`, `rootMargin: '0px 0px -8% 0px'`), adds `is-visible` the first time it intersects, then unobserves. It returns a cleanup that unobserves. If `IntersectionObserver` is undefined or `matchMedia('(prefers-reduced-motion: reduce)').matches`, it adds `reveal is-visible` immediately and returns nothing.
 - Produces: CSS `.reveal { opacity: 0; transform: translateY(1.5rem); transition: opacity 500ms ease, transform 500ms ease; transition-delay: var(--reveal-delay, 0ms); }` and `.reveal.is-visible { opacity: 1; transform: none; }`. Includes a reduced-motion block that sets `transition: none`.
 
 - [ ] **Step 1: Implement `reveal` and `reveal.css`** as specified in Interfaces. The module creates the observer lazily on first call so importing it has no side effects.
@@ -122,6 +122,6 @@ git commit -m "feat: smoother page transitions"
 - [ ] **Step 5: Commit**
 
 ```bash
-git add src/shared/reveal.js src/shared/reveal.css src/pages/MainPage.jsx
+git add src/shared/reveal.ts src/shared/reveal.css src/pages/MainPage.jsx
 git commit -m "feat: scroll reveal on main page"
 ```

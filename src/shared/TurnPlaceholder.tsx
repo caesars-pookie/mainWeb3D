@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 interface TurnPlaceholderProps {
   title?: string
   message?: ReactNode
-  detail?: string
+  detail?: ReactNode
   className?: string
   children?: ReactNode // shown instead of "message" when given
 }

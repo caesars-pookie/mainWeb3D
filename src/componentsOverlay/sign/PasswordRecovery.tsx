@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useAuth } from '../../auth/AuthContext'
 import { startedInRecovery, supabase } from '../../lib/supabaseClient'
 import './SignIn.css'
@@ -14,7 +14,7 @@ export default function PasswordRecovery() {
   const [repeat, setRepeat] = useState('')
   const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState({ type: '', text: '' }) // 'error' | 'success'
-  const closeTimerRef = useRef(undefined)
+  const closeTimerRef = useRef<number | undefined>(undefined)
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
@@ -28,7 +28,7 @@ export default function PasswordRecovery() {
 
   if (!open || !user) return null
 
-  async function handleSubmit(event) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (saving) return
 

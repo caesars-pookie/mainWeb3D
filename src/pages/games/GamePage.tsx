@@ -13,12 +13,12 @@ function GamePage() {
   const game = gameDefinitions.find((definition) => definition.id === gameId)
   const currentId = game?.id
 
-  const frameRef = useRef(null)
+  const frameRef = useRef<HTMLIFrameElement>(null)
   // 'checking' -> looking for the Unity build, 'ready' -> found, 'missing' -> not exported yet
-  const [build, setBuild] = useState('checking')
+  const [build, setBuild] = useState<'checking' | 'ready' | 'missing'>('checking')
 
   const completeGame = useProgression((state) => state.completeGame)
-  const isCompleted = useProgression((state) => state.completedGames.includes(gameId))
+  const isCompleted = useProgression((state) => state.completedGames.includes(gameId ?? ''))
 
   // Look for the Unity WebGL build in public/unity/<game-id>/index.html.
   // (In dev, a missing file returns the app's own page, so we check for Unity's loader code.)
@@ -46,10 +46,10 @@ function GamePage() {
   useEffect(() => {
     if (!currentId) return undefined
 
-    function handleMessage(event) {
+    function handleMessage(event: MessageEvent) {
       if (event.origin !== window.location.origin) return
       if (event.source !== frameRef.current?.contentWindow) return
-      if (event.data?.type === 'game-complete') completeGame(currentId)
+      if (event.data?.type === 'game-complete') completeGame(currentId!)
     }
 
     window.addEventListener('message', handleMessage)

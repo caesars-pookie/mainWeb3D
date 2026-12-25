@@ -32,7 +32,7 @@ function ThreeDPage() {
       {MODEL_CATALOG.length === 0 ? (
         <section className="model-empty">
           <h2>No models yet</h2>
-          <p>Put a <code>.glb</code> file in <code>public/models/</code>, then add its details to <code>modelData.js</code>.</p>
+          <p>Put a <code>.glb</code> file in <code>public/models/</code>, then add its details to <code>modelData.ts</code>.</p>
         </section>
       ) : (
         <div className="model-grid">

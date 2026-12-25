@@ -1,5 +1,14 @@
 // Add one entry here for each model placed in public/models/.
-export const MODEL_CATALOG = [
+export interface Model {
+  id: string
+  title: string
+  description: string
+  model: string
+  uploadedAt: string
+  thumbnail?: string
+}
+
+export const MODEL_CATALOG: Model[] = [
   {
     id: 'smoll-ellen',
     title: 'Smoll Ellen',

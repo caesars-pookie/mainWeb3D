@@ -5,7 +5,7 @@ import './VideoPage.css'
 // Only a path on this same site is allowed. The address is parsed the way the browser parses it,
 // because the browser silently deletes tab / new-line characters ("/<tab>/evil.com" would become "//evil.com").
 // Returns the cleaned path, or null if it points anywhere else.
-function toSameSitePath(value) {
+function toSameSitePath(value: string) {
   if (!value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return null
   try {
     const url = new URL(value, window.location.origin)

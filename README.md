@@ -22,7 +22,7 @@ to give humans and coding agents enough context to make changes safely.
 
 ### Site shell
 
-- `src/App.jsx` is the application entry shell.
+- `src/App.tsx` is the application entry shell.
 - An intro video is shown before the rest of the app; it can be skipped.
 - The app wraps route content in `AuthProvider`, lazy-loads route pages, and
   renders the global chat, sign-in UI, random image overlay, and
@@ -119,8 +119,8 @@ complete.
 use `dice_rolls_left` and `consume_dice_roll`; signed-out guests use a
 browser-local daily counter. Admins are unlimited.
 
-Result ranges and media are configured in `src/diceGamble/outcomes.js`. A low
-result opens `GambleQuiz.jsx`, whose wrong answer or timeout calls the Supabase
+Result ranges and media are configured in `src/diceGamble/outcomes.ts`. A low
+result opens `GambleQuiz.tsx`, whose wrong answer or timeout calls the Supabase
 RPC `delete_my_account()` once per quiz. The database decides: an admin becomes a
 normal user (title and admin badges removed), a normal user's account is deleted,
 and a repeat call within 30 seconds of a demotion is ignored. Each event is written
@@ -129,12 +129,12 @@ to `public.security_log`.
 ### 3D gallery
 
 - `/3d` is a gated model catalog.
-- Model entries are declared in `src/pages/3d envir/modelData.js`.
+- Model entries are declared in `src/pages/3d envir/modelData.ts`.
 - GLB files belong in `public/models/`.
 - `ModelViewer.jsx` loads GLB data with Three.js, centers and resizes the
   model, supports orbit controls and auto-rotation, and pauses rendering when
   the canvas is not visible or the tab is hidden.
-- `ModelPreview.jsx` provides catalog previews.
+- `ModelPreview.tsx` provides catalog previews.
 - `useSceneStore` carries a pending chat-triggered animation to the 3D page. `ModelViewer.jsx` plays the
   matching clip from the GLB (names are compared lowercase without spaces or symbols). `idle` plays on load and loops,
   as do `dance` and walk-like clips; the rest play once and return to `idle`. Typing a command while no model page is
@@ -178,14 +178,14 @@ cannot normally be paused or closed until it ends.
 | `/mods` | Mod recommendations |
 | `/watch` | Full-screen video/image route |
 
-Route pages are lazy-loaded in `src/App.jsx`.
+Route pages are lazy-loaded in `src/App.tsx`.
 
 ## Project layout
 
 ```text
 src/
-  App.jsx                  App shell, intro, routes, global overlays
-  main.jsx                 React DOM and BrowserRouter bootstrap
+  App.tsx                  App shell, intro, routes, global overlays
+  main.tsx                 React DOM and BrowserRouter bootstrap
   auth/                    Auth context and provider
   componentsOverlay/       Chat, sign-in, comments, random overlays
   diceGamble/              Dice UI, outcomes, and gamble quiz
@@ -443,11 +443,11 @@ auth state, mobile behavior, and local/production API path.
 - Keep React route components in `src/pages/`.
 - Put reusable overlays and UI under `src/componentsOverlay/`.
 - Put global comments, hangers, and loading code under `src/shared/`.
-- Add route definitions in `src/App.jsx` and keep the wildcard fallback in mind.
+- Add route definitions in `src/App.tsx` and keep the wildcard fallback in mind.
 - Keep public asset URLs rooted at `/`, such as `/models/file.glb`.
 - Add a game to `src/gamesData/gameDefinitions.ts`; the Unity build folder must
   match its `id`.
-- Add a model to `src/pages/3d envir/modelData.js`; add the GLB to
+- Add a model to `src/pages/3d envir/modelData.ts`; add the GLB to
   `public/models/`.
 - A chat animation command needs its name in `src/three/animations.ts` (the Worker
   reads the same list) and a clip with that name inside the model's GLB.

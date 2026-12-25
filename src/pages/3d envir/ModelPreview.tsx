@@ -1,16 +1,17 @@
 import { useState } from 'react'
+import type { Model } from './modelData'
 
 const PREVIEW_FORMATS = [
   { extension: 'webp', type: 'image' },
   { extension: 'mp4', type: 'video' },
 ]
 
-function getPreviewBaseName(modelPath) {
+function getPreviewBaseName(modelPath: string) {
   const fileName = modelPath.split('/').pop() || ''
   return fileName.replace(/\.[^.]+$/, '')
 }
 
-function ModelPreview({ model }) {
+function ModelPreview({ model }: { model: Model }) {
   const baseName = getPreviewBaseName(model.model)
   const [formatIndex, setFormatIndex] = useState(0)
 

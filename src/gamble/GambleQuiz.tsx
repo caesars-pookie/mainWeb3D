@@ -1,12 +1,12 @@
 import { createPortal } from 'react-dom'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabaseClient'
-import { GAMBLE_QUESTIONS, getRandomGambleQuestion } from './questions'
+import { GAMBLE_QUESTIONS, getRandomGambleQuestion, type GambleQuestion } from './questions'
 import './GambleQuiz.css'
 
 const QUESTION_TIME_SECONDS = 30
 
-function GambleQuiz({ onClose }) {
+function GambleQuiz({ onClose }: { onClose: () => void }) {
   const [question, setQuestion] = useState(getRandomGambleQuestion)
   const [stage, setStage] = useState(0)
   const [secondsLeft, setSecondsLeft] = useState(QUESTION_TIME_SECONDS)
@@ -16,12 +16,12 @@ function GambleQuiz({ onClose }) {
   const [successVisible, setSuccessVisible] = useState(false)
   const [questionChanges, setQuestionChanges] = useState(0)
 
-  const currentQuestion = question.stages ? question.stages[stage] : question
+  const currentQuestion: Partial<GambleQuestion> = question.stages ? question.stages[stage] : question
   const isLastStage = !question.stages || stage === question.stages.length - 1
 
   const failedRef = useRef(false) // one quiz = one consequence, however many times a fail is triggered
 
-  const failAccount = useCallback(async (reason) => {
+  const failAccount = useCallback(async (reason: string) => {
     if (failedRef.current) return
     failedRef.current = true
     setSubmitting(true)
@@ -66,7 +66,7 @@ function GambleQuiz({ onClose }) {
     return () => window.clearTimeout(timer)
   }, [successVisible, onClose])
 
-  function changeQuestion(direction) {
+  function changeQuestion(direction: number) {
     const currentIndex = GAMBLE_QUESTIONS.findIndex((item) => item.id === question.id)
     const nextIndex = (currentIndex + direction + GAMBLE_QUESTIONS.length) % GAMBLE_QUESTIONS.length
     const nextQuestion = GAMBLE_QUESTIONS[nextIndex]
@@ -87,7 +87,7 @@ function GambleQuiz({ onClose }) {
     setSuccessVisible(true)
   }
 
-  function chooseAnswer(index) {
+  function chooseAnswer(index: number) {
     if (submitting) return
     const correct = currentQuestion.correctIndices
       ? currentQuestion.correctIndices.includes(index)
@@ -104,7 +104,7 @@ function GambleQuiz({ onClose }) {
     void failAccount('Wrong answer.')
   }
 
-  function submitTextAnswer(event) {
+  function submitTextAnswer(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (submitting) return
     const submittedAnswers = answer
@@ -162,7 +162,7 @@ function GambleQuiz({ onClose }) {
             <button type="submit" className="gamble-quiz-choice" disabled={submitting || !answer.trim()}>Submit answer</button>
           </form>
         ) : <div className="gamble-quiz-choices" role="group" aria-label="Answer choices">
-          {currentQuestion.choices.map((choice, index) => (
+          {currentQuestion.choices?.map((choice, index) => (
             <button
               key={`${stage}-${index}`}
               className="gamble-quiz-choice"

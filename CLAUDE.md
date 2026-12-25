@@ -64,14 +64,14 @@ Browser (React SPA on Vercel; Production = main, Previews = dev)
 Local dev: Vite :5173 proxies /api to `wrangler dev` :3001 (reads secret/.env)
 ```
 
-- **Shell:** `src/App.jsx` plays an intro, wraps the app in `AuthProvider`, lazy-loads route pages and mounts global
+- **Shell:** `src/App.tsx` plays an intro, wraps the app in `AuthProvider`, lazy-loads route pages and mounts global
   overlays (chat, sign-in, glitch effect). Unknown routes show the main page. `/watch` is outside the shell
   on purpose (no auth or chat) and `src` must stay a same-origin absolute path.
 - **Auth:** email + password and 4 OAuth buttons (Google, GitHub, Facebook, Discord) in `SignIn.jsx`; password reset in
-  `PasswordRecovery.jsx`. Sign-up, sign-in, resend and reset send a Cloudflare **Turnstile** token (`shared/TurnstileWidget.tsx`)
+  `PasswordRecovery.tsx`. Sign-up, sign-in, resend and reset send a Cloudflare **Turnstile** token (`shared/TurnstileWidget.tsx`)
   when `VITE_TURNSTILE_SITE_KEY` is set. Supabase checks it on the server once its CAPTCHA switch is on. New passwords need 8+ characters.
 - **Games:** Unity WebGL builds in `public/unity/<id>/` (the folder does not exist yet, pages show a placeholder). Finishing one
-  posts `game-complete`; `GamePage.jsx` checks both `event.origin` and `event.source`.
+  posts `game-complete`; `GamePage.tsx` checks both `event.origin` and `event.source`.
 - **Progression:** `progressionStore` (localStorage `ellen-progression`) unlocks `/3d` (any finished game, or `/unlock3d` for the
   tab session). It is UX, not authorization.
 - **Chat:** `ChatWindow.jsx` -> `lib/gemini.ts` -> `POST /api/chat` -> `worker/index.js` (token shape + Supabase login check, IP flood
@@ -79,14 +79,14 @@ Local dev: Vite :5173 proxies /api to `wrangler dev` :3001 (reads secret/.env)
   `chat_messages`; slash commands are not.
 - **Chat commands:** a message that STARTS with `/word` (same rule in browser and Worker). `/unlock3d`,
   `/0`..`/95` (display only, spoofable), and the animation names. Every command branch calls `commandFx()`.
-- **3D:** catalog in `modelData.js`, GLB files in `public/models/`, `ModelViewer.jsx` loads one GLB per model and plays the
+- **3D:** catalog in `modelData.ts`, GLB files in `public/models/`, `ModelViewer.jsx` loads one GLB per model and plays the
   animation clips stored inside it. Chat commands reach it through `sceneStore`. Pipeline and Blender export:
   [.claude/rules/3d-animation.md](./.claude/rules/3d-animation.md).
 - **Dice / gamble:** signed-in non-admins roll in the database (`consume_dice_roll`); guests and admins roll locally.
   Low totals open `GambleQuiz`; failing it calls `delete_my_account()` (the database demotes an admin or deletes a normal
   account). Glitch overlay timing rules: [.claude/rules/glitch-effect.md](./.claude/rules/glitch-effect.md).
 - **Anime:** `public/data/anime.json` (generated from AniList by a script and a scheduled workflow), loaded only by
-  `animeData/animeSource.js`. Favorites are browser-only (`ellen-anime-favorites`).
+  `animeData/animeSource.ts`. Favorites are browser-only (`ellen-anime-favorites`).
 - **Supabase contract (no SQL in the repo):** tables `profiles`, `comments`, `chat_messages`, `admins`, `kb_documents`,
   `kb_chunks`, `security_log`; RPCs `is_admin`, `consume_chat_message_limit`, `dice_rolls_left`, `consume_dice_roll`,
   `grant_gamble_admin`, `delete_my_account`, `match_kb_chunks`; public storage bucket `avatars` (`<user-id>/avatar.png|jpg|webp`).
@@ -95,15 +95,15 @@ Local dev: Vite :5173 proxies /api to `wrangler dev` :3001 (reads secret/.env)
 
 | Task | File |
 | --- | --- |
-| Add a game / mod / 3D model | [gameDefinitions.ts](./src/gamesData/gameDefinitions.ts) / [modList.ts](./src/modsData/modList.ts) / [modelData.js](./src/pages/3d%20envir/modelData.js) |
-| Routes, shell, overlays | [App.jsx](./src/App.jsx), [main.jsx](./src/main.jsx) |
+| Add a game / mod / 3D model | [gameDefinitions.ts](./src/gamesData/gameDefinitions.ts) / [modList.ts](./src/modsData/modList.ts) / [modelData.ts](./src/pages/3d%20envir/modelData.ts) |
+| Routes, shell, overlays | [App.tsx](./src/App.tsx), [main.tsx](./src/main.tsx) |
 | Auth, Supabase client, human check | [auth/](./src/auth/), [SignIn.jsx](./src/componentsOverlay/sign/SignIn.jsx), [TurnstileWidget.tsx](./src/shared/TurnstileWidget.tsx), [lib/auth.ts](./src/lib/auth.ts), [lib/supabaseClient.ts](./src/lib/supabaseClient.ts) |
 | Chat UI and commands | [ChatWindow.jsx](./src/componentsOverlay/chat/ChatWindow.jsx), [lib/gemini.ts](./src/lib/gemini.ts) |
 | Worker API | [worker/index.js](./worker/index.js), [wrangler.toml](./wrangler.toml) |
 | Animation names | [three/animations.ts](./src/three/animations.ts) (also read by the Worker) |
 | 3D viewer | [ModelViewer.jsx](./src/pages/3d%20envir/ModelViewer.jsx), [sceneStore.ts](./src/store/sceneStore.ts) |
 | Comments | [shared/PageComments.tsx](./src/shared/PageComments.tsx) (`section_id`: `main-page`, `game-one..three`, `anime-<id>`, `model:<id>`) |
-| Dice / gamble | [diceGamble/](./src/diceGamble/), [gamble/](./src/gamble/), outcomes in `outcomes.js` |
+| Dice / gamble | [diceGamble/](./src/diceGamble/), [gamble/](./src/gamble/), outcomes in `outcomes.ts` |
 | Avatars | [lib/avatar.ts](./src/lib/avatar.ts) (the only place that decides which picture URLs are shown) |
 | Anime data / FAQ vectors | [update-anime-data.mjs](./scripts/update-anime-data.mjs), [ingest_faq.js](./scripts/ingest_faq.js) |
 | Headers, CSP, `/api` rewrite | [vercel.json](./vercel.json) |

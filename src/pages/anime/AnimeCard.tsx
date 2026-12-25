@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom'
-import { episodesLabel } from '../../animeData/animeSource'
+import { episodesLabel, type Anime } from '../../animeData/animeSource'
 import FavoriteDiamond from './FavoriteDiamond'
 
-function AnimeCard({ anime }) {
+function AnimeCard({ anime }: { anime: Anime & { seasonCount?: number } }) {
   return (
     <article className="anime-card">
       <Link className="anime-card-link" to={`/anime/${anime.id}`} viewTransition>
@@ -23,7 +23,7 @@ function AnimeCard({ anime }) {
 
         <p className="anime-card-title">
           {anime.title}
-          {anime.seasonCount > 1 && <span className="anime-card-seasons"> · {anime.seasonCount} seasons</span>}
+          {(anime.seasonCount ?? 0) > 1 && <span className="anime-card-seasons"> · {anime.seasonCount} seasons</span>}
         </p>
       </Link>
 

@@ -297,7 +297,7 @@ button { cursor: pointer; }
   }
 }
 
-/* Page exit: <Link viewTransition> (see main.jsx) makes the browser snapshot the old page and cross-fade it into the new
+/* Page exit: <Link viewTransition> (see main.tsx) makes the browser snapshot the old page and cross-fade it into the new
    one. Kept short so the existing route-enter animation above is what you mostly see. Browsers without View
    Transitions just skip this and get the enter animation alone. */
 @supports (view-transition-name: none) {

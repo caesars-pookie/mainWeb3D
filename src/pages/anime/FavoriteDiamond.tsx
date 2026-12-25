@@ -1,7 +1,7 @@
 import { useAnimeFavorites } from '../../store/favoritesStore'
 
 // The diamond button: outlined = not a favorite, filled = favorite. Pressing it only toggles that.
-function FavoriteDiamond({ animeId, title }) {
+function FavoriteDiamond({ animeId, title }: { animeId: number; title: string }) {
   const isFavorite = useAnimeFavorites((state) => state.favorites.some((item) => item.id === animeId))
   const toggleFavorite = useAnimeFavorites((state) => state.toggleFavorite)
 

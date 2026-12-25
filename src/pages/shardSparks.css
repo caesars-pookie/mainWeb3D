@@ -1,9 +1,9 @@
 /* ================================================================
-   PIXEL EMBERS rising from the ground of the game cards (ShardSparks.jsx, rendered inside .shard-cell in MainPage.jsx)
-   All three games behave exactly the same. Each spark re-rolls these CSS variables every flight (in ShardSparks.jsx):
+   PIXEL EMBERS rising from the ground of the game cards (ShardSparks.tsx, rendered inside .shard-cell in MainPage.jsx)
+   All three games behave exactly the same. Each spark re-rolls these CSS variables every flight (in ShardSparks.tsx):
      --x / --y .... where it appears (--y is always the same ground line)    --p ...... size of the pixel
      --rise ....... how far it flies up                                      --dur ..... flight time (smaller = faster)
-   The ranges (how wide, how high, how fast, how many) are the constants at the top of ShardSparks.jsx.
+   The ranges (how wide, how high, how fast, how many) are the constants at the top of ShardSparks.tsx.
    data-shape: solid (filled square), ring (hollow square), twin (square with a little one beside it).
    - colour ........ follows the card: --shard-b fill, --shard-a border + glow, set on .shard-cell in gameShards.css
    - pixel look .... hard square edges, bright core, dark hard drop shadow so they pop on bright pictures, and

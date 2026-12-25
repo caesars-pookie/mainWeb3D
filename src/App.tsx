@@ -91,7 +91,7 @@ function AppContent() {
 function App() {
   const [introComplete, setIntroComplete] = useState(false)
   const [introStarted, setIntroStarted] = useState(false)
-  const videoRef = useRef(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
   
   if (introComplete) {
     return (

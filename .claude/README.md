@@ -12,7 +12,7 @@ Last reviewed: 2026-12-20.
 | `rules/workflow.md` | Skills to use, start-of-session steps, finish checklist, habits | Always loaded |
 | `rules/model-delegation.md` | Which model does what: Haiku, Sonnet (main), `opus-reviewer`; what to do when there are no subagents | Always loaded |
 | `rules/security.md` | Worker, auth, human check, Supabase, gamble/dice, comments, profile, avatars, CORS, CI rules | Only when those files are touched |
-| `rules/glitch-effect.md` | Rules for the glitch overlay, chat commands, `/watch` timing | Only when chat, overlay, dice, `App.jsx` are touched |
+| `rules/glitch-effect.md` | Rules for the glitch overlay, chat commands, `/watch` timing | Only when chat, overlay, dice, `App.tsx` are touched |
 | `rules/3d-animation.md` | How the GLB + clips + chat commands fit together, how to export from Blender | Only when 3D viewer, models, `animations.ts` are touched |
 | `agents/haiku-worker.md` | Cheap helper for mechanical, low-risk jobs (renames, data entries, CSS, notes). Forbidden from security, Worker, CI, Docker | When the main agent delegates (Claude Code only) |
 | `agents/opus-reviewer.md` | Careful helper for security, Worker, database, CI and final review. Its `model` is `sonnet` (no Opus on this plan), so it works slower and re-reads diffs | When the main agent delegates (Claude Code only) |

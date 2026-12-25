@@ -1,4 +1,4 @@
-function ChatBubbleButton({ onOpen }) {
+function ChatBubbleButton({ onOpen }: { onOpen: () => void }) {
   return (
     <button className="chat-launcher" type="button" onClick={onOpen} aria-label="Open Ellen chat">
       <img src="/assets/character_transparent.webp" alt="Ellen" />

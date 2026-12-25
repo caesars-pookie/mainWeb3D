@@ -9,7 +9,7 @@ paths:
 # 3D models and animation
 
 ## How it works
-- One GLB per model in `public/models/`, listed in `src/pages/3d envir/modelData.js`.
+- One GLB per model in `public/models/`, listed in `src/pages/3d envir/modelData.ts`.
 - Animation clips live INSIDE the GLB. There are no separate animation files. `ModelViewer.jsx` loads only
   `model.model` and reads `gltf.animations` from it.
 - Chat command `/wave` -> `ChatWindow.jsx` -> `useSceneStore.triggerAnimation` -> `ModelViewer.jsx` plays the clip.

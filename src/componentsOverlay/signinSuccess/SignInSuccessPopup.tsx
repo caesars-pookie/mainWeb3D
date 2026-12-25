@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import './SignInSuccessPopup.css'
 
-function SignInSuccessPopup({ onClose }) {
+function SignInSuccessPopup({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     const timer = window.setTimeout(onClose, 20000)
     return () => window.clearTimeout(timer)
