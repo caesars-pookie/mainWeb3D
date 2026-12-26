@@ -1,0 +1,18 @@
+{
+  "savedAt": "2026-12-26T22:15:26.613Z",
+  "totalRows": 68,
+  "tables": {
+    "admin_demotions": 1,
+    "admins": 1,
+    "chat_daily_usage": 2,
+    "chat_messages": 0,
+    "comment_daily_usage": 1,
+    "comments": 4,
+    "dice_daily_usage": 1,
+    "kb_chunks": 27,
+    "kb_documents": 27,
+    "profiles": 3,
+    "security_log": 1
+  },
+  "backupBytes": 144065
+}
