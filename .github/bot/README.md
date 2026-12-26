@@ -6,7 +6,7 @@ human map; files here do not run.
 
 | Name | Where | When | What it does |
 | --- | --- | --- | --- |
-| Resave database | `.github/workflows/resaveDB.yml` | Daily 00:00 local (23:00 UTC) + manual | Runs `scripts/resave-db.mjs`: full Supabase snapshot to `data/db-backup.json` (encrypted), row counts to `data/db-summary.json`, commits and pushes to `dev` |
+| Resave database | `.github/workflows/resaveDB.yml` | Daily 00:00 local (23:00 UTC) + script/workflow push to `dev` + manual | Runs `scripts/resave-db.mjs`: full Supabase snapshot to `data/db-backup.json` (encrypted), row counts to `data/db-summary.json`, commits and pushes to `dev` |
 | Update anime data | `.github/workflows/anime-update.yml` | 06:17 & 18:17 UTC + Monday full + manual | Runs `scripts/update-anime-data.mjs`: refreshes `public/data/anime.json`, pushes to `dev` |
 | Deploy Worker | `.github/workflows/deploy-worker.yml` | Push to `main` touching `worker/**`, `wrangler.toml`, `animations.ts`, `package*.json` + manual | Lint, typecheck, `wrangler deploy` |
 | CI | `.github/workflows/ci.yml` | Push / PR to `main` or `dev` | `npm ci`, lint, typecheck, build |

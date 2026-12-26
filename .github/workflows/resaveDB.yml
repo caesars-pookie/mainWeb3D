@@ -1,6 +1,7 @@
 name: Resave database
 
 # Saves the Supabase database every day at 00:00 local (UTC+1) = 23:00 UTC.
+# Also runs when the backup script or this workflow changes on dev, and by hand.
 # data/db-backup.json is encrypted with BACKUP_PASSPHRASE; data/db-summary.json holds row counts only.
 # GitHub only runs schedules from the DEFAULT branch (main), so this file must also be on main
 # before the timer starts. "Run workflow" by hand works from dev too.
@@ -9,6 +10,11 @@ name: Resave database
 on:
   schedule:
     - cron: '0 23 * * *'
+  push:
+    branches: [dev]
+    paths:
+      - 'scripts/resave-db.mjs'
+      - '.github/workflows/resaveDB.yml'
   workflow_dispatch:
 
 permissions:
