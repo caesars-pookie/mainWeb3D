@@ -13,7 +13,7 @@ Status: built. Owner asked: same animation as /unlock3d, for any command, only t
   plays through the command event.
 
 ## How
-- Unlock3DEffect.jsx listens for window event `command-fx` with detail `{ title, subtitle, command?, hue? }`.
+- Unlock3DEffect.tsx listens for window event `command-fx` with detail `{ title, subtitle, command?, hue? }`.
 - unlock3DEffect.css: the two hard-coded cyan rgba() values became color-mix() on var(--cyan), so one inline
   override of --cyan/--magenta/--yellow recolours everything.
 - ChatWindow.jsx: tiny `commandFx()` helper called in each command branch.

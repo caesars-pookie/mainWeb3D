@@ -1,4 +1,11 @@
-export const OUTCOMES = [
+export interface Outcome {
+  min: number
+  max: number
+  videos?: string[]
+  images?: string[]
+}
+
+export const OUTCOMES: Outcome[] = [
   { min: 12, max: 15, videos: ['/gamble/12-15/kit.mp4'] },
 
   { min: 16, max: 21, images: ['/gamble/16-21/aykabron.webp'] },
@@ -21,12 +28,12 @@ export const OUTCOMES = [
   { min: 91, max: 95, videos: ['/gamble/91-95/hell_no.mp4'] },
 ]
 
-export function findOutcome(total) {
+export function findOutcome(total: number): Outcome | null {
   return OUTCOMES.find((row) => total >= row.min && total <= row.max) ?? null
 }
 
 // works for both video rows and image rows
-export function pickVideo(row) {
+export function pickVideo(row: Outcome): string {
   const list = row.videos ?? row.images ?? []
   const file = list[Math.floor(Math.random() * list.length)]
   return encodeURI(file)

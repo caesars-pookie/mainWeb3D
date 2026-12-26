@@ -1,10 +1,10 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { selectThreeDUnlocked, useProgression } from '../store/progressionStore'
 import './unlock3DEffect.css'
 
 // Cyberpunk glitch effect (styles: unlock3DEffect.css).
-// - <Unlock3DEffect /> is mounted once in App.jsx. It plays a glitchy full-screen overlay when:
+// - <Unlock3DEffect /> is mounted once in App.tsx. It plays a glitchy full-screen overlay when:
 //     1. the 3D page flips from locked to unlocked (finishing a game, or /unlock3d in the chat) -> cyan/magenta
 //     2. ANY chat command fires a 'command-fx' event (ChatWindow.jsx does this) -> same effect, other colours
 // - useUnlockButtonGlitch() + useScramble() make the "3D environment locked" button glitch on the main page.
@@ -24,29 +24,39 @@ const COMMAND_EVENT = 'command-fx'
 const UNLOCK_FX = { title: 'ACCESS GRANTED', subtitle: '3D ENVIRONMENT UNLOCKED' }
 const GLYPHS = '#%&@$0123456789<>/|'
 
+interface Fx {
+  title: string
+  subtitle: string
+  command?: string
+  hue?: number
+  run: number
+}
+type FxDetail = Partial<Omit<Fx, 'run'>>
+type ButtonFx = 'idle' | 'pending' | 'playing'
+
 // every command text maps to the same hue every time
 // 45..155 keeps the base hue, +60 and +150 palette colours away from red (330..30)
 const SAFE_HUE_START = 45
 const SAFE_HUE_SPAN = 111
-function hueOf(text) {
+function hueOf(text: string) {
   let hash = 0
   for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) % 360
   return SAFE_HUE_START + (hash % SAFE_HUE_SPAN)
 }
 
 // overrides the three neon colours of the overlay (undefined = keep the css defaults)
-function paletteStyle(hue) {
+function paletteStyle(hue: number | undefined): CSSProperties | undefined {
   if (hue === undefined) return undefined
   return {
     '--cyan': `hsl(${hue} 100% 55%)`,
     '--magenta': `hsl(${(hue + 150) % 360} 100% 60%)`,
     '--yellow': `hsl(${(hue + 60) % 360} 100% 62%)`,
-  }
+  } as CSSProperties
 }
 
 // ---------- text that "decodes": random characters resolve into the real text from left to right ----------
 
-function scrambleText(target, progress) {
+function scrambleText(target: string, progress: number) {
   const revealed = Math.floor(target.length * progress)
   let out = ''
   for (let i = 0; i < target.length; i += 1) {
@@ -56,7 +66,7 @@ function scrambleText(target, progress) {
   return out
 }
 
-export function useScramble(target, { enabled = true, duration = 900, delay = 0 } = {}) {
+export function useScramble(target: string, { enabled = true, duration = 900, delay = 0 } = {}) {
   const [text, setText] = useState(target)
 
   useEffect(() => {
@@ -77,14 +87,14 @@ export function useScramble(target, { enabled = true, duration = 900, delay = 0 
 
 // ---------- the button: a tiny shared state, so a game page can trigger it before the main page is on screen ----------
 
-let buttonFx = 'idle' // idle | pending (waiting for the button to be on screen) | playing
-const buttonListeners = new Set()
+let buttonFx = 'idle' as ButtonFx // idle | pending (waiting for the button to be on screen) | playing
+const buttonListeners = new Set<() => void>()
 
 function emitButton() {
   buttonListeners.forEach((listener) => listener())
 }
 
-function subscribeButton(listener) {
+function subscribeButton(listener: () => void) {
   buttonListeners.add(listener)
   return () => buttonListeners.delete(listener)
 }
@@ -115,7 +125,7 @@ export function useUnlockButtonGlitch() {
 
 // ---------- the full-screen overlay ----------
 
-function UnlockOverlay({ fx, onDone }) {
+function UnlockOverlay({ fx, onDone }: { fx: Fx; onDone: () => void }) {
   const title = useScramble(fx.title, { duration: 800 })
   const subtitle = useScramble(fx.subtitle, { duration: 1300, delay: 500 })
 
@@ -145,11 +155,11 @@ function UnlockOverlay({ fx, onDone }) {
 }
 
 function Unlock3DEffect() {
-  const [fx, setFx] = useState(null) // null = not playing; a new run number restarts the effect
+  const [fx, setFx] = useState<Fx | null>(null) // null = not playing; a new run number restarts the effect
 
   useEffect(() => {
     let unlocked = selectThreeDUnlocked(useProgression.getState())
-    const play = (detail) => {
+    const play = (detail?: FxDetail) => {
       const hue = detail?.hue ?? (detail?.command ? hueOf(detail.command) : undefined)
       setFx((prev) => ({ ...UNLOCK_FX, ...detail, hue, run: (prev?.run ?? 0) + 1 }))
     }
@@ -157,7 +167,7 @@ function Unlock3DEffect() {
       triggerButtonGlitch()
       play()
     }
-    const onCommand = (event) => play(event.detail)
+    const onCommand = (event: Event) => play((event as CustomEvent<FxDetail>).detail)
     const stop = useProgression.subscribe((state) => {
       const now = selectThreeDUnlocked(state)
       if (now && !unlocked) playUnlock()

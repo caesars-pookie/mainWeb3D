@@ -4,9 +4,9 @@
 // A browser without IntersectionObserver: shown immediately, nothing stays hidden.
 // ("prefers-reduced-motion" is deliberately NOT checked: the owner wants the motion even with Windows animations off.)
 
-let observer = null
+let observer: IntersectionObserver | null = null
 
-function getObserver() {
+function getObserver(): IntersectionObserver {
   if (observer) return observer
 
   observer = new IntersectionObserver(
@@ -14,7 +14,7 @@ function getObserver() {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue
         entry.target.classList.add('is-visible')
-        observer.unobserve(entry.target)
+        observer?.unobserve(entry.target)
       }
     },
     // threshold 0 on purpose: a tall opened FAQ would never reach 15% visible and stay hidden forever
@@ -24,7 +24,7 @@ function getObserver() {
   return observer
 }
 
-export function reveal(node) {
+export function reveal(node: Element | null): (() => void) | undefined {
   if (!node) return undefined
 
   node.classList.add('reveal')

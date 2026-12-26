@@ -1,17 +1,23 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { episodesLabel, getAnimeById, getSeasonsFor, statusLabel } from '../../animeData/animeSource'
+import { episodesLabel, getAnimeById, getSeasonsFor, statusLabel, type Anime } from '../../animeData/animeSource'
 import PageComments from '../../shared/PageComments' // the same comment box as the game pages
 import FavoriteDiamond from './FavoriteDiamond'
 import TurnPlaceholder from '../../shared/TurnPlaceholder'
 import '../games/gamepage.css' // holds the comment styles (loaded once, shared with the game pages)
 import './AnimeUpdatesPage.css'
 
+interface InfoState {
+  status: 'loading' | 'ready' | 'missing' | 'error'
+  anime: Anime | null
+  seasons: Anime[]
+}
+
 // Info page for one anime. Latest episode and manga chapter are added in a later step.
 function AnimeInfoPage() {
   const { id } = useParams()
   const animeId = /^\d+$/.test(id ?? '') ? Number(id) : null
-  const [state, setState] = useState({ status: 'loading', anime: null, seasons: [] }) // 'loading' | 'ready' | 'missing' | 'error'
+  const [state, setState] = useState<InfoState>({ status: 'loading', anime: null, seasons: [] }) // 'loading' | 'ready' | 'missing' | 'error'
 
   useEffect(() => {
     let cancelled = false
@@ -61,7 +67,7 @@ function AnimeInfoPage() {
         <TurnPlaceholder message="Anime not found ...? ayo try searching for a real thing this time chud " />
       )}
 
-      {status === 'ready' && (
+      {status === 'ready' && anime && (
         <>
           <h1>{anime.title}</h1>
           {anime.titleAlt && <p className="anime-info-alt">{anime.titleAlt}</p>}

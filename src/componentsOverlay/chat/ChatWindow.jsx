@@ -20,7 +20,7 @@ const localReply = (message, suffix) => ({ message, sender: 'ellenBot', id: `${c
 // How many past turns to pull back from Supabase when the chat is reopened.
 const HISTORY_LIMIT = 50
 
-// Plays the glitch overlay (Unlock3DEffect.jsx). Colours come from the command text, or pass hue (0 = red).
+// Plays the glitch overlay (Unlock3DEffect.tsx). Colours come from the command text, or pass hue (0 = red).
 const commandFx = (detail) => window.dispatchEvent(new CustomEvent('command-fx', { detail }))
 
 function ChatWindow({ onClose, userId, onRequireSignIn }) {

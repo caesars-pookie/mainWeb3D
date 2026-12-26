@@ -196,7 +196,7 @@ function DiceGamble() {
 
       const forcedFlag = outcome.skippable === false ? '&forced=1' : ''
       const mediaType = outcome.images ? 'image' : 'video'
-      // wait for the command glitch overlay (2.8s, Unlock3DEffect.jsx) to finish before leaving the page
+      // wait for the command glitch overlay (2.8s, Unlock3DEffect.tsx) to finish before leaving the page
       window.setTimeout(() => {
         if (!mountedRef.current) return
         navigate(`/watch?src=${encodeURIComponent(pickVideo(outcome))}&type=${mediaType}${forcedFlag}`)

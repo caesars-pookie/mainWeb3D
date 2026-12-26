@@ -32,7 +32,7 @@
 - The repo is public: no keys, private URLs, SQL dumps or personal data in committed files.
 - Do not create database capture files (migrations, `db pull` output) until the owner decides how.
 - Read a file before editing it. Never print or commit `secret/.env`.
-- Content goes in data files (`gamesData`, `modsData`, `modelData.js`, `animeData`), not in page components.
+- Content goes in data files (`gamesData`, `modsData`, `modelData.ts`, `animeData`), not in page components.
 - New shared code in TypeScript. Keep `.jsx` files as they are unless converting on purpose.
 - No test runner: verify with lint + typecheck + build + manual browser check. Say which you could not do.
 - Setting changes (Supabase, Cloudflare, Vercel, GitHub) need the owner's yes first. Read-only checks are fine.

@@ -29,3 +29,6 @@ secret/
 .env.docker
 .wrangler/
 .dev.vars
+
+# Local plaintext output of scripts/resave-db.mjs --decrypt
+data/db-restore.json

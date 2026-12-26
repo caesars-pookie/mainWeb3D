@@ -14,7 +14,7 @@ Default model: Sonnet. Judge every task. If another model fits better, say so be
 Mechanical, low-risk, clearly specified:
 - renames, file moves, import fixes, small JS -> TS conversions
 - lint/typecheck cleanup with obvious fixes, formatting, comments
-- adding entries to `gameDefinitions.ts`, `modList.ts`, `modelData.js`; placeholder content
+- adding entries to `gameDefinitions.ts`, `modList.ts`, `modelData.ts`; placeholder content
 - Obsidian notes and README sections from code already read
 - grep/search, summarising files, reading logs, running the validation commands
 - pure CSS tweaks (spacing, colours, sizes) with no logic

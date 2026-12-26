@@ -21,9 +21,9 @@ in chat), play a glitchy cyberpunk effect, and make the "3D environment locked" 
   outside .app-shell where the global reduce-motion rule lives; the button gets an exemption in App.css).
 
 ## Files
-- NEW src/shared/Unlock3DEffect.jsx (overlay component, useUnlockButtonGlitch, useScramble)
+- NEW src/shared/Unlock3DEffect.tsx (overlay component, useUnlockButtonGlitch, useScramble)
 - NEW src/shared/unlock3DEffect.css (overlay + button glitch)
-- EDIT src/App.jsx (mount once), src/pages/MainPage.jsx (button class + label), src/App.css (reduce-motion exemption)
+- EDIT src/App.tsx (mount once), src/pages/MainPage.jsx (button class + label), src/App.css (reduce-motion exemption)
 
 ## Why a portal to document.body
 .route-transition has a transform animation; position: fixed inside a transformed ancestor is NOT relative to the screen.

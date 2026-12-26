@@ -1,0 +1,57 @@
+name: Resave database
+
+# Saves the Supabase database every day at 00:00 local (UTC+1) = 23:00 UTC.
+# Also runs when the backup script or this workflow changes on dev, and by hand.
+# data/db-backup.json is encrypted with BACKUP_PASSPHRASE; data/db-summary.json holds row counts only.
+# GitHub only runs schedules from the DEFAULT branch (main), so this file must also be on main
+# before the timer starts. "Run workflow" by hand works from dev too.
+# Required repo secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, BACKUP_PASSPHRASE.
+
+on:
+  schedule:
+    - cron: '0 23 * * *'
+  push:
+    branches: [dev]
+    paths:
+      - 'scripts/resave-db.mjs'
+      - '.github/workflows/resaveDB.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: resave-db
+  cancel-in-progress: false
+
+jobs:
+  resave:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Resave database
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: node scripts/resave-db.mjs
+
+      - name: Commit and push if it changed
+        run: |
+          if [ -z "$(git status --porcelain data)" ]; then
+            echo "No change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git commit -m "chore(db): daily backup snapshot"
+          git push origin HEAD:dev

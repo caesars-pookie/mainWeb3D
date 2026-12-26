@@ -1,6 +1,6 @@
 ---
 name: haiku-worker
-description: Fast, cheap worker for mechanical, low-risk, clearly specified jobs in this repo - renames, file moves, import fixes, small JS to TS conversions, lint/typecheck cleanup, adding entries to data lists (gameDefinitions.ts, modList.ts, modelData.js), pure CSS tweaks, Obsidian/README notes, grep and summaries. Do NOT use for auth, Worker, Supabase, gamble or anything security related.
+description: Fast, cheap worker for mechanical, low-risk, clearly specified jobs in this repo - renames, file moves, import fixes, small JS to TS conversions, lint/typecheck cleanup, adding entries to data lists (gameDefinitions.ts, modList.ts, modelData.ts), pure CSS tweaks, Obsidian/README notes, grep and summaries. Do NOT use for auth, Worker, Supabase, gamble or anything security related.
 model: haiku
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
