@@ -1,5 +1,5 @@
 {
-  "savedAt": "2026-12-26T22:15:26.613Z",
+  "savedAt": "2026-12-27T02:19:20.685Z",
   "totalRows": 68,
   "tables": {
     "admin_demotions": 1,
@@ -14,5 +14,5 @@
     "profiles": 3,
     "security_log": 1
   },
-  "backupBytes": 144065
+  "backupBytes": 144069
 }
