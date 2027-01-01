@@ -15,23 +15,23 @@
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
     "@gsap/react": "^2.1.2",
-    "@supabase/supabase-js": "^2.119.0",
-    "dotenv": "^18.0.9",
+    "@supabase/supabase-js": "^2.121.0",
+    "dotenv": "^18.0.10",
     "gsap": "^3.15.1",
-    "hono": "^4.13.18",
+    "hono": "^4.13.28",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.5",
-    "three": "^0.187.0",
-    "zustand": "^5.0.16"
+    "react-router-dom": "^7.18.8",
+    "three": "^0.188.0",
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.2.1",
-    "oxlint": "^1.91.0",
-    "typescript": "^7.0.2",
-    "vite": "^8.3.5",
-    "wrangler": "^4.160.1"
+    "@vitejs/plugin-react": "^6.4.0",
+    "oxlint": "^1.100.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "wrangler": "^4.177.0"
   }
 }
